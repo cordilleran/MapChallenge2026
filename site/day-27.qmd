@@ -1,0 +1,104 @@
+---
+pagetitle: "Day 27 New tool: Rivers rising"
+description: "Regional scale of the 2021 Pacific Northwest atmospheric river events: 433 river gauges in British Columbia and Washington, day by day, rising against the week before and against 1991–2020."
+image: img/og/day27.png
+format:
+  html:
+    theme: none
+    css: styles.css
+    toc: false
+    title-block-style: none
+    page-layout: custom
+---
+
+::: {.wrap .day}
+
+<nav class="crumb"><a href="index.html">30 Day Map Challenge 2026</a> <span>/</span> Day 27</nav>
+
+<header>
+<p class="kicker">Day 27 · New tool · 27 November 2026</p>
+<h1>Rivers rising</h1>
+<p class="d27-deck">Regional scale of 2021 Pacific Northwest Atmospheric River Events</p>
+<p class="sub">A new tool for Day 27: React and D3 draw 433 river gauges in British Columbia and Washington, November 1 to December 7, 2021, day by day. Amber dots are rivers rising against the week before; the rivers swell with the gauges near them.</p>
+{{< dates >}}
+</header>
+
+```{=html}
+<style>
+.day header .d27-deck { font: italic 400 19px/1.35 var(--serif); color: var(--ink); margin: 2px 0 10px; max-width: 46ch; }
+.d27-frame { width: 100%; height: 1200px; border: 0; display: block; background: var(--ground); }
+.d27-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; }
+.d27-fold summary { font-size: 14px; }
+</style>
+<iframe class="d27-frame" id="d27-frame" src="day27/index.html" title="Map of river gauges in British Columbia and Washington, November and early December 2021, with a day slider" allowfullscreen></iframe>
+<script>
+// The map page reports its height; the frame takes it, so the map, charts and key read as one page.
+addEventListener("message", (e) => {
+  const f = document.getElementById("d27-frame");
+  if (f && e.source === f.contentWindow && e.data && typeof e.data.day27Height === "number") f.style.height = e.data.day27Height + "px";
+});
+</script>
+<p class="d27-links small"><a href="day27/index.html">Open the map on its own page</a> <a href="day27/index.html?view=full">Full-screen dashboard</a> <a href="day27/index.html?day=31&amp;mode=normal">December 1 against normal</a> <a href="day27/index.html?day=15&amp;at=-121.4,49.4,3.5&amp;gauge=BC-08MF068">The Coquihalla, November 15</a> <a href="#how-to-read">How to read</a> <a href="#methods">Methods</a></p>
+<ul class="small">
+<li>Four waves of rain: November 5, November 14 to 16 (287 gauges rising on the 15th), November 28, and December 1.</li>
+<li>"Against normal" shows what the rises cannot: on December 1, 64% of BC gauges ran at or above their 95th percentile for the week, 19 of them high without rising.</li>
+<li>A gauge card holds the gauge's five weeks against its normal; Washington gauges add hourly flow, BC gauges the time of their instantaneous peak. "Find a gauge" searches every gauge by river, place or id.</li>
+</ul>
+```
+
+```{=html}
+<details class="formula d27-fold" id="how-to-read"><summary>How to read</summary>
+<ul class="small">
+<li><b>Rising</b> (the default). An amber dot is a gauge whose flow that day is at least 1.5 times the median of the 7 days before. Bigger and darker dots are bigger rises: pale 1.5 to 3 times, mid 3 to 8, dark 8 or more. A grey dot with an amber ring is already at its 95th percentile for the week but not rising: it was high before the week began.</li>
+<li><b>Against normal.</b> The dots take the day's percentile among 1991–2020 flows for the same week of the year. Dark amber is the 95th percentile and up; an outlined dark dot is above the 1991–2020 maximum. Percentiles, not ratios, because a big river at twice its normal is rarer than a creek at six times.</li>
+<li><b>River widths.</b> With "Flow that day", a reach near a gauge swells and thins with that gauge's flow; fainter reaches have no gauge near enough and keep their mean-flow width. Creeks draining 10 to 300 km² appear from 3× zoom.</li>
+<li><b>Gauge card.</b> Point at a gauge, or search for it. The card shows its five weeks of daily flow against its normal (dashed), with rises in amber. "× the median of the 7 days before" is the rise ratio for the chosen day.</li>
+<li><b>Strips.</b> One bar per day. Top: gauges rising, stacked by size of rise. Bottom: every gauge with a normal, as shares by percentile; the dark line is the median gauge's flow as a multiple of its normal. Click a bar to go to that day.</li>
+<li><b>Watersheds.</b> Point at a sub-basin for its name, size and heights, with the larger basin it sits in outlined. The four grey tones only tell neighbouring basins apart.</li>
+</ul>
+</details>
+<details class="formula d27-fold" id="methods"><summary>Methods</summary>
+<ol class="small">
+<li><b>Gauges.</b> Daily mean flow at 210 BC gauges (HYDAT) and 223 Washington gauges (USGS NWIS) with data between November 1 and December 7, 2021. Seven constructed channels (canals, a flume and diversion channels) are left out.</li>
+<li><b>Rising.</b> A gauge rises on a day its flow is at least 1.5 times the median of the seven days before (at least five of them present), with the flow and the median both above zero. This is the rule of the Grid-2021 sonification, Figure 4.1. Dot area runs on a log scale from 1.5 to 25 times.</li>
+<li><b>Against normal.</b> The day's flow as a percentile of all 1991–2020 daily flows within three days of the same calendar day, at gauges with ten or more years in that window. Seven BC gauges with short 1991–2020 records use their full record. 390 gauges have a normal.</li>
+<li><b>Rivers.</b> HydroRIVERS reaches draining 10 km² or more, simplified and smoothed for drawing. A gauge sits on the reach within 2 km whose drainage area is within a factor of two of its own (361 gauges). From there its signal runs up and down the network while the reach's drainage area stays within a factor of three, never through a lake or reservoir of 1 km² or more (HydroLAKES). A reach takes the gauge closest to it in drainage area. Its width is its mean-flow width times the square root of the gauge's flow over the gauge's own mean flow.</li>
+<li><b>Sub-daily.</b> For Washington, hourly means of the USGS 15-minute record (212 gauges), shown in the gauge card. For BC, HYDAT keeps only the year's instantaneous peak; where it fell in the window (66 gauges) the card marks it with its time.</li>
+<li><b>Base map.</b> ETOPO 2022 relief at 15 arc-seconds, warped to 400 m on the same sphere as the map's projection (Lambert conformal conic, 46° and 52° N), shaded from four directions and split into a shadow and a highlight layer; the land tint is cut to the OpenStreetMap coast. Lakes and reservoirs from HydroLAKES (1 km² and up), named from HydroLAKES or the GeoNames lake inside them. Built-up areas from Natural Earth. Peaks from GeoNames, shown by isolation (the distance to the nearest higher named summit): 80 km or more at every zoom, down to 10 km at 4.5×. Watersheds: HydroBASINS level 6, named by the lowest gauge inside, else a gauge on the main river, else the GeoNames stream at the outlet, else the largest lake; heights from the relief.</li>
+<li><b>Labels.</b> Each river name sits on the straightest stretch of its line long enough to hold it, and is left off where no stretch is straight enough. Rivers with a gauge are labelled from the gauge's reach, up and down the river; 14 large rivers are placed by hand.</li>
+<li><b>The new tool.</b> React draws the page and D3 does the geography. The map is three canvases and one SVG layer: relief and rivers move as an image while you drag and are redrawn sharp when you stop; gauges are redrawn every frame; labels and map furniture sit in SVG. The small creeks load in 1° tiles as you zoom in.</li>
+</ol>
+</details>
+<details class="formula d27-fold"><summary>Checks</summary>
+<ul class="small">
+<li>November 15: 287 gauges rising. Figure 4.1 counted 290: one was a dry canal (zero flow, which the rule counted as a rise every day) and two were diversion channels. The only other change across the shared gauges is four dry days at Clover Creek.</li>
+<li>Fraser at Hope on December 1: 1.94 times its normal and at its 98th percentile; Quinsam River on November 15: 6.1 times normal but only at its 88th. Ratios mislead across river sizes, so the map colours by percentile.</li>
+<li>The gauged 1991–2020 mean divided by HydroRIVERS' modelled mean flow, at the 361 gauge reaches: median 1.12 (middle 80%: 0.47 to 1.95), range 0.05 to 8.2, so HydroRIVERS runs about a tenth low at the median. Dividing each gauge's flow by its own mean takes that error out of the pulse.</li>
+<li>Projection: D3's conic against PROJ for the relief warp, three points, within 0.1 m (a one-off check).</li>
+<li>Names: the 25 largest lake names and a sample of 19 basin names were read through by hand; HydroLAKES drops "Lake" from many Canadian names, so the gazetteer name inside the lake is used, and "Arrow" became "Arrow Lakes" by hand.</li>
+<li>Drawing speed in Firefox, scripted pan: 50 ms a frame before the canvas rebuild, 17 ms after; day slider 67 to 17 ms (one-off measurements in headless Firefox).</li>
+</ul>
+</details>
+<details class="formula d27-fold"><summary>Limitations</summary>
+<ul class="small">
+<li>Daily means flatten peaks. At the 66 BC gauges with a peak in the window, the instantaneous peak was a median 1.4 times the daily mean (up to 2.8); at Washington gauges the hourly maximum on the peak day was a median 1.2 times.</li>
+<li>Every gauge counts once, so small creeks outweigh large rivers in the shares.</li>
+<li>118 gauges are on regulated rivers: HYDAT's flag in BC, and in Washington a list of 40 gauges below dams or diversions, made by hand. Their flow is what the dams released.</li>
+<li>The river pulse is an estimate: one gauge's flow ratio spread along its river, without routing or travel time. 78% of reaches draining 300 km² or more, and 98% of the smaller ones, have no gauge close enough in size and stay at their mean width.</li>
+<li>HydroRIVERS lines come from a 15 arc-second grid (about 400 m); smoothing makes them read as rivers, but they are not surveyed channels. The finer BC Freshwater Atlas and US National Hydrography Dataset do not join at the border.</li>
+<li>Basin names come from the nearest gauge, stream or lake, not from an official naming; the card says which.</li>
+<li>The window ends on December 7, while a third of BC gauges were still at their 95th percentile or above.</li>
+<li>The 1991–2020 baseline at Elwha River spans the removal of its two dams (2011–2014).</li>
+<li>Past three times zoom, the 400 m relief turns soft.</li>
+</ul>
+</details>
+<details class="formula d27-fold"><summary>Data, code and licence</summary>
+<p class="small">Flows: HYDAT, Water Survey of Canada; contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. USGS National Water Information System (public domain). The gauge data below are daily means, ratios and percentiles I computed from them, not an official Water Survey of Canada or USGS product. The coast file is a derived extract of OpenStreetMap data and stays under the ODbL. Rivers and basins: HydroRIVERS v1.0 and HydroBASINS v1c, <a href="https://www.hydrosheds.org/terms-of-use">HydroSHEDS</a> (free with attribution). Lakes: HydroLAKES v1.0 (CC BY 4.0). Relief: ETOPO 2022, NOAA NCEI (public domain). Coast: <a href="https://osmdata.openstreetmap.de/">OpenStreetMap land polygons</a>, © OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>). Peak, stream and lake names: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Borders, places and built-up areas: Natural Earth (public domain), the world outline through world-atlas (ISC). Fonts: Newsreader and IBM Plex Mono (OFL). Code in the repository at <a href="https://github.com/cordilleran/MapChallenge2026">github.com/cordilleran/MapChallenge2026</a>, <code>day-27/</code>. <a href="day27/data/gauges.json">Gauge data (JSON)</a>.</p>
+<p class="small">I chose the theme, the event and the changes (the run into December, flow against normal, rise sizes, the river pulse, the dashboard). Claude Code (Anthropic; Claude Opus 5.5) built the data pipeline and the page, and tested it in headless Chromium and Firefox. Gemini 4 Neon (Google, through Antigravity) reviewed the plan and prototyped the canvas map. A Claude Sonnet subagent and Gemini 4 Hydrogen reviewed the code before publication. React 19, D3 7.9, Vite 8.</p>
+</details>
+<details class="formula d27-fold"><summary>References</summary>
+<p class="small">Lehner, B., and Grill, G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems. <i>Hydrological Processes</i> 27, 2171–2186. <a href="https://doi.org/10.1002/hyp.9740">doi:10.1002/hyp.9740</a><br>NOAA National Centers for Environmental Information (2022). ETOPO 2022 15 Arc-Second Global Relief Model. <a href="https://doi.org/10.25921/fd45-gt74">doi:10.25921/fd45-gt74</a><br>Messager, M. L., Lehner, B., Grill, G., Nedeva, I., and Schmitt, O. (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. <i>Nature Communications</i> 7, 13603. <a href="https://doi.org/10.1038/ncomms13603">doi:10.1038/ncomms13603</a></p>
+</details>
+```
+
+:::

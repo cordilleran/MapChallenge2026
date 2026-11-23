@@ -25,7 +25,7 @@
 - {day: 24, theme: "Network", icon: "24-network", status: planned, thumb: "", href: ""}
 - {day: 25, theme: "Is this a map?", icon: "25-is-this-a-map", status: planned, thumb: "", href: ""}
 - {day: 26, theme: "Water", icon: "26-water", status: planned, thumb: "", href: ""}
-- {day: 27, theme: "New tool", icon: "27-new-tool", status: planned, thumb: "", href: ""}
+- {day: 27, theme: "New tool", icon: "27-new-tool", status: done, thumb: "img/day27_thumb.webp", href: "day-27.html"}
 - {day: 28, theme: "Senses: Feeling", icon: "28-feeling", status: planned, thumb: "", href: ""}
 - {day: 29, theme: "Raster", icon: "29-raster", status: planned, thumb: "", href: ""}
 - {day: 30, theme: "Pen & paper", icon: "30-pen-paper", status: planned, thumb: "", href: ""}

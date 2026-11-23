@@ -56,6 +56,18 @@
 - **GeoNames** place names, CC BY 4.0.
 - **pvlib** (BSD-3-Clause; Anderson et al. 2023), **numba** (BSD-2-Clause), **NumPy**, **SciPy**, **pandas** (BSD-3-Clause), **rasterio** (BSD-3-Clause), **pyproj** (MIT) and **Pillow** (MIT-CMU) are used by the scripts; installed from PyPI (`day-17/requirements.txt`), not redistributed. The map uses the vendored three.js listed below.
 
+## Day 27 (New tool): data and software
+- **HYDAT** (Water Survey of Canada, Environment and Climate Change Canada), release of 17 July 2026: daily flows, 2021 instantaneous peaks and station tables. *Contains information licensed under the Open Government Licence - Canada* (<https://open.canada.ca/en/open-government-licence-canada>). `site/day27/data/gauges.json` holds daily means, ratios and percentiles computed from it; it is not an official Water Survey of Canada product.
+- **USGS National Water Information System**: daily and 15-minute discharge and site tables. U.S. government work, public domain.
+- **HydroRIVERS v1.0** and **HydroBASINS v1c** (Lehner and Grill 2013, <https://doi.org/10.1002/hyp.9740>), HydroSHEDS. Free for non-commercial and commercial use with attribution (<https://www.hydrosheds.org/terms-of-use>). Simplified reaches and level 6 basins are redistributed in `site/day27/data/base/`.
+- **ETOPO 2022** 15 arc-second relief (NOAA National Centers for Environmental Information, <https://doi.org/10.25921/fd45-gt74>). Public domain. Shaded relief and tints are made from it.
+- **HydroLAKES v1.0** (Messager et al. 2016, <https://doi.org/10.1038/ncomms13603>), HydroSHEDS. CC BY 4.0. Lake and reservoir polygons of 1 km² and up are redistributed, simplified, in `site/day27/data/base/lakes.json`.
+- **OpenStreetMap** simplified land polygons (<https://osmdata.openstreetmap.de/>), © OpenStreetMap contributors, Open Database License 1.0 (<https://opendatacommons.org/licenses/odbl/>). The coast in `site/day27/data/base/land.json` is a derived extract and stays under the ODbL.
+- **GeoNames** (<https://www.geonames.org/>), CC BY 4.0: names and heights of summits, and names of streams and lakes, in `places.json`, `lakelabels.json` and `basin_info.json`.
+- **Natural Earth** 1:10m boundary lines, populated places and urban areas; 1:110m land through **world-atlas 2.0.2** (ISC, © Michael Bostock). Public domain.
+- **Libraries bundled into `site/day27/assets/`** by Vite, from npm: **React** and **React DOM** 19 (MIT, © Meta Platforms), **D3** 7.9 (ISC, © Mike Bostock), **Base UI** (MIT, © MUI), **lucide-react** (ISC, © Lucide contributors), **topojson-client** (ISC, © Michael Bostock), **class-variance-authority** (Apache-2.0, © Joe Bell), **cn** (MIT, © shadcn). Versions are pinned in `day-27/app/package-lock.json`. The fonts are copies of the site's Newsreader and IBM Plex Mono files (listed below; OFL 1.1, texts in `day-27/app/src/assets/fonts/`).
+- **NumPy**, **SciPy** (BSD-3-Clause), **rasterio** (BSD-3-Clause), **Pillow** (MIT-CMU), **pyproj** (MIT) and GDAL (MIT) are used by the build scripts; installed from PyPI (`day-27/requirements.txt`), not redistributed.
+
 ## Software in this repository
 - **Leaflet 1.9.4**, BSD-2-Clause, © 2010-2023 Vladimir Agafonkin, © 2010-2011 CloudMade: `site/vendor/leaflet-1.9.4/` (licence text included).
 - **three.js 0.186.1**, MIT, © 2010-2026 three.js authors: `site/vendor/three-0.186.1/` (`three.module.js`, `three.core.js`, `OrbitControls.js`; licence text and CITATION.cff included). From the npm package (integrity checked against the registry).

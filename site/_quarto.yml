@@ -11,6 +11,7 @@ project:
     - img/
     - day09/
     - day10/
+    - day27/      # Day 27: the built React page (day-27/app, npm run build)
     - favicon.ico
 shortcodes:
   - dates.lua    # {{< dates >}}: posted and revised line under each day's title, from data/dates.json (page_dates.py)

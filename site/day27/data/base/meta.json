@@ -1,0 +1,142 @@
+{
+ "proj": {
+  "parallels": [
+   46,
+   52
+  ],
+  "rotate": [
+   122,
+   0
+  ],
+  "R": 6371008.8,
+  "proj4": "+proj=lcc +lat_1=46 +lat_2=52 +lat_0=0 +lon_0=-122 +R=6371008.8 +units=m +no_defs"
+ },
+ "image": {
+  "xmin": -620800.0,
+  "ymin": 5709600.0,
+  "xmax": 685600.0,
+  "ymax": 6647200.0,
+  "width": 3266,
+  "height": 2344,
+  "res": 400
+ },
+ "bbox": [
+  -131.5,
+  45.05,
+  -111.5,
+  54.0
+ ],
+ "zExag": 2.2,
+ "disBreaks": [
+  0,
+  10,
+  30,
+  100,
+  300,
+  1000
+ ],
+ "tints": {
+  "light": {
+   "sea": [
+    [
+     -3000,
+     "#c5d6df"
+    ],
+    [
+     -200,
+     "#d6e3ea"
+    ],
+    [
+     0,
+     "#e3ecf0"
+    ]
+   ],
+   "land": [
+    [
+     0,
+     "#e9ecdf"
+    ],
+    [
+     300,
+     "#e4e6d2"
+    ],
+    [
+     900,
+     "#ddd9c2"
+    ],
+    [
+     1600,
+     "#d6ccb2"
+    ],
+    [
+     2300,
+     "#d9d1c1"
+    ],
+    [
+     3000,
+     "#efede8"
+    ],
+    [
+     4400,
+     "#fbfbfa"
+    ]
+   ]
+  },
+  "dark": {
+   "sea": [
+    [
+     -3000,
+     "#060f16"
+    ],
+    [
+     -200,
+     "#0a1620"
+    ],
+    [
+     0,
+     "#0e1b25"
+    ]
+   ],
+   "land": [
+    [
+     0,
+     "#17242c"
+    ],
+    [
+     300,
+     "#1b2a30"
+    ],
+    [
+     900,
+     "#223035"
+    ],
+    [
+     1600,
+     "#2b363a"
+    ],
+    [
+     2300,
+     "#333d41"
+    ],
+    [
+     3000,
+     "#46505a"
+    ],
+    [
+     4400,
+     "#5c6670"
+    ]
+   ]
+  }
+ },
+ "sources": {
+  "relief": "ETOPO 2022 15 arc-second surface (NOAA NCEI, public domain), doi:10.25921/fd45-gt74",
+  "rivers": "HydroRIVERS v1.0 (Lehner & Grill 2013, WWF HydroSHEDS), free with attribution",
+  "basins": "HydroBASINS v1c level 6 (Lehner & Grill 2013, WWF HydroSHEDS)",
+  "vectors": "Natural Earth 10 m boundaries, populated places, urban areas (public domain)",
+  "coast": "OpenStreetMap land polygons, simplified (osmdata.openstreetmap.de; ODbL, \u00a9 OpenStreetMap contributors)",
+  "lakes": "HydroLAKES v1.0 (Messager et al. 2016, WWF HydroSHEDS; CC BY 4.0)",
+  "peaks": "GeoNames (CC BY 4.0)",
+  "gauges": "HYDAT (Water Survey of Canada); USGS NWIS"
+ }
+}

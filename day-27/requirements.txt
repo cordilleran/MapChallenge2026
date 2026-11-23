@@ -1,0 +1,7 @@
+# Day 27 Python steps (tested 2026-11-22). The gauge scripts need only the standard library.
+# The base map also needs the GDAL command-line tools (ogr2ogr, gdalwarp, gdalbuildvrt; tested with GDAL 3.12).
+numpy==2.5.5
+rasterio==1.5.2
+pillow==13.0.0
+scipy==1.18.1
+pyproj==3.8.0
