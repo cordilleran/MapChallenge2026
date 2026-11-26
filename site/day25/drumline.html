@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Thinning Line</title>
+<link rel="stylesheet" href="common.css">
+<script src="d3.min.js"></script>
+<script src="common.js"></script>
+</head>
+<body data-audio="audio/">
+<main>
+<div class="eyebrow">Arctic Round · a B-side of The Wheel · v3 </div>
+<h1>The thinning line</h1>
+<p class="lede">Ten drummers stand on the Arctic seas. Each one plays while its sea holds ice and falls silent below 15 percent of its own winter maximum. The wheel's eight drums sit at the pole, and the brass enters at the rim as the water opens. Picture and sound read the same data. The piece opens with a 28-second roll call: the ground and the wheel come in, then each sea's drummer joins in turn around the pole, playing its average ice from 1979 to 1988.</p>
+<div class="bar"><button id="play" type="button">Play</button><span id="clock">0:00 / 13:33</span>
+<button id="save" type="button">Save state (JSON)</button><span id="err" role="alert"></span></div>
+
+<div class="grid">
+  <canvas id="stage" aria-label="Polar map of the Arctic with ten sea drummers as rings, the wheel's eight drums at the pole and a brass arc at the rim" role="img"></canvas>
+  <div class="panel readout" aria-live="off">
+    <div class="big" id="r-year">1979</div>
+    <div id="r-date">week 1</div>
+    <dl>
+      <dt>Drummers</dt><dd id="r-drum">10 of 10</dd>
+      <dt>Wheel</dt><dd id="r-wheel">8 drums</dd>
+      <dt>Open water</dt><dd id="r-ow">0 %</dd>
+      <dt>Brass</dt><dd id="r-brass">none</dd>
+      <dt>Pad</dt><dd id="r-pad">–</dd><dt></dt><dd class="note" style="margin:0">the tune: low while the ice is thick, climbing as it thins</dd>
+      <dt>Floor</dt><dd id="r-gate">full</dd><dt></dt><dd class="note" style="margin:0">the drone: bass drum and a low C, fading with ice volume</dd>
+    </dl>
+    <ul class="legend">
+      <li><span class="sw ring"></span>sea drummer: ring size follows its ice; filled dots are its pattern this week, a bright dot is a hit</li>
+      <li><span class="sw ghost"></span>silent sea, below 15 % of its own maximum</li>
+      <li><span class="sw" style="background:linear-gradient(90deg,var(--ice) 55%,var(--ghost) 55%)"></span>year dial: one tick per ice year since 1979, clockwise from the top; ink for weeks the drummer played, grey for weeks it sat out. It fills as the piece plays.</li>
+      <li><span class="sw" style="background:var(--tpt)"></span>trumpet lead, from 30 % open water (rim arc, outer track; the arc's length is open water, not a direction)</li>
+      <li><span class="sw" style="background:#8a949b"></span>permanent land ice (glaciers and ice sheets), held fixed</li>
+      <li><span class="sw" style="background:var(--tbn)"></span>deep trombone, from 55 % open water (inner track, same scale). It fades in: barely audible just past 55 %, full by about 85 %, and the arc is drawn as loud as it sounds</li>
+    </ul>
+    <p class="note">A hit sits off its step by the drummer's real timing error, drawn three times larger (at most half a step) so the looseness can be seen. Atlantic-side drummers stand further back and play about 6 ms late by design.</p>
+  </div>
+</div>
+
+<p class="note"><b>Reading the map.</b> Each ring is a sea's drummer, and its size follows that sea's ice. The short ticks around a ring are its year dial: one tick per ice year, starting at the top in 1979 and running clockwise to 2026, so the dial fills as the piece plays. Each tick has the same length. The ink part, nearest the ring, is the share of that year's weeks the drummer played; the grey part, outside it, is the share it sat out. A dial that greys on its later ticks is a sea losing its late-summer ice. The Central Arctic and the Canadian Archipelago never go silent, so their dials stay all ink.</p>
+
+<h2>Score: the drum-line roll</h2>
+<p class="note">One column per week, 1979 to 2026 left to right, in four groups; the shaded band at the left is the prelude, drawn at the same pace. The wheel's eight drums are not tied to any sea: together they are the Wheel's clock, set by the whole Arctic's ice extent, and as it shrinks the outer drums (triangle, timpani) drop first, then the next pair in. The ten sea drummers below each follow their own sea, in order around the pole. So a wheel drum and a sea drummer never pair up; the wheel thins with the total, and each sea falls silent on its own schedule. Ink is how often a drum hit in the week (for the trombone, how loud it was); flat grey is a silent week. At this width each column holds several weeks. Click to play from that week.</p>
+<canvas id="score" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="813" aria-valuenow="0" aria-roledescription="score; left and right arrows step a week, shift steps a year" aria-label="Drum-line roll: the wheel's eight named drums, weekly hits by sea, brass notes, the pad's pitch and the floor's volume gate across 48 years"></canvas>
+
+<h2>The data under the sound</h2>
+<p class="note">One panel per sea. Each column is an ice year, 1979 on the left to 2026 on the right; each row is a week, from late October at the top down to September at the bottom. Brighter means more ice, as a share of that sea's own 1979 to 2026 maximum. Flat grey is a week below 15 percent, when its drummer is silent. Grey that spreads upward from the bottom edge is the summer melt arriving earlier and lasting longer. Hover for the week; click to play from it.</p>
+<div class="multiples" id="mult"></div>
+<h2 style="font-size:.95rem">Drummers playing each week</h2>
+<canvas id="s-drum" role="img" aria-label="Number of sea drummers playing in each week"></canvas>
+<h2 style="font-size:.95rem">Open water and the brass</h2>
+<canvas id="s-ow" role="img" aria-label="Total open water by week, with trumpet and trombone notes as ticks"></canvas>
+<details><summary>Table: one row per ice year</summary><div class="tablewrap"><table id="tbl"></table></div></details>
+
+<h2>Under the drums: the tune, the drone, the room and the ghost</h2>
+<div class="lede" style="max-width:80ch">
+<p><b>The pad is the tune.</b> A soft, warm chord tone plays one long note every two months, six to an ice year. Its pitch follows the ice's thickness, as total sea-ice volume from the PIOMAS model: thick ice sits low and warm, thin ice rises and sounds bare. It moves within each year, but its whole range climbs: in the first decade it runs from E♭2 to middle C, in the last from C3 to C5. It also swells and fades each year with the ice extent. It is the Wheel's cello, carried into this piece.</p>
+<p><b>The floor is the drone.</b> A concert bass drum on every beat and a sub-bass on two low Cs hold the ground. Both are gated by ice volume averaged over twelve months: full while the volume is above 24 thousand km³, silent below 14. The floor first dips in the early 1980s, thins through the 2000s and is silent from 2011, so the late years play without ground under them.</p>
+<p><b>The room is the ice.</b> While the ice is wide the band plays in a short, dark room; as the sea opens the room grows long and bright.</p>
+<p><b>The prelude is the coda's twin.</b> Before 1979 come 28 seconds built from the average year of 1979 to 1988. The pad holds G and D two octaves below the coda's, where thick ice puts it. The floor swells in at its 1980s level, the wheel's eight drums join without the groove, and then the sea drummers enter one every two seconds, the Central Arctic first and then around the pole from Barents to Greenland, each at its own average ice. By the time 1979 begins, the ear knows where each sea stands.</p>
+<p><b>The coda is the ghost.</b> After 2026 come six October days with no groove. The drummers are gone, the wheel starts again with five of its eight drums, and the pad holds G and D, an open fifth high in its range, where the thin ice left it. It is what remains of the band.</p>
+</div>
+
+<footer>
+Sea ice: NSIDC Sea Ice Index, Version 4 (G02135), doi:10.7265/a98x-0f50, weekly concentration grids and regional daily extent; derived by us, not reviewed by NSIDC. Ice volume (for the pad and the floor's gate): PIOMAS v2.1, Polar Science Center, University of Washington (2026 repeats 2025 for March to September). Terrain: GEBCO 2025 Grid. Permanent land ice: Natural Earth glaciated areas (public domain). Drums and brass: VSCO 2 CE, Versilian Studios (CC0). Drawing: d3 7.9.0 (ISC). Made by Graham Watt with Claude Code (Anthropic; Claude Opus 5.5), which built the data export, the page and its tests; Claude Fable 5.2 and Gemini (Carbon, Neon, Hydrogen) reviewed it. Code MIT, page and audio CC BY 4.0.
+</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+"use strict";
+(async () => {
+const $ = GV.$, tip = $("tip");
+let D, ICE, META, BASE;
+try {
+  const img = new Image(), gl = new Image(); img.src = "assets/terrain_3411.png"; gl.src = "assets/glacier_mask.png";
+  [D, META, ICE] = await Promise.all([GV.getJ("data/drumline.json"), GV.getJ("assets/ice_meta.json"), GV.gz("assets/ice_weekly.txt"), img.decode(), gl.decode()]);
+  BASE = GV.buildBase(img, gl);
+} catch (e) { $("err").textContent = "Could not load: " + e.message; throw e; }
+const NW = D.years.length * D.per, END = D.years.length * D.bar_s;
+/* the prelude (v3): data time runs from -PRE; P holds each sea's entry (data time), its 1979-88 mean ice and its pattern */
+const P = D.pre || null, PRE = P ? P.s : 0, PREW = P ? Math.round(PRE / D.bar_s * D.per) : 0, NWX = NW + PREW;
+const preT = w => (w + 0.5) * D.bar_s / D.per, preSea = P ? Object.fromEntries(P.seas.map(x => [x.name, x])) : {};
+const preGate = t => t >= P.floor_from ? P.gate * Math.min(1, Math.max(0, (t + PRE - 1.5) / 4)) : 0;
+const preIn = (s, t) => P && t >= preSea[s.name].enter;
+const audio = GV.player((document.body.dataset.audio || "../audio/") + "arctic-genre-drumline-full-v3.mp3", () => draw(true), PRE, D.duration_s);
+const T = v => GV.undelta(D.voices[v].dt);
+const HT = GV.undelta(D.hits.dt), WT = T("wheel"), DT = T("drop"), LT = T("lead"), DPT = T("deep"), CT = T("coda");
+const seas = D.seas.map((s, i) => ({ ...s, i, f: Float32Array.from(s.f, v => v === 255 ? NaN : v / 250), pat: {} }));
+const centre = seas.find(s => s.name === "Central-Arctic");
+const ring = seas.filter(s => s !== centre).map(s => ({ ...s, xy: GV.lonLatToScreen(s.lon, s.lat) }));
+seas.forEach(s => { const r = ring.find(x => x.i === s.i); if (r) r.pat = s.pat; });
+const order = [centre, ...ring.slice().sort((a, b) => ((a.lon + 330) % 360) - ((b.lon + 330) % 360))];
+const label = n => n.replace("CanadianArchipelago", "Canadian Arch.").replace("East-Siberian", "East Siberian").replace("Central-Arctic", "Central Arctic");
+const ow = w => D.ow[w] < 0 ? NaN : D.ow[w] / 1e5, live = (s, w) => s.dens[w] > 0;
+const pattern = (s, w) => { const d = s.dens[w]; return s.pat[d] || (s.pat[d] = GV.euclid(d, s.rot)); };
+const NOTE = m => ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][m % 12] + (Math.floor(m / 12) - 1);
+/* the pad (the Wheel's cello as a warm pad): one note every two months, register from PIOMAS ice volume, low = thick ice, high = thin */
+const padPitch = w => D.voices.voice.x[Math.floor(w / D.per) * 6 + Math.min(5, Math.floor((w % D.per) * 6 / D.per))];
+const active = nn => { const s = Math.floor((8 - nn) / 2), a = new Set(); for (let j = 0; j < nn; j++) a.add(s + j); return a; };
+const ACT = Array.from({ length: 9 }, (_, n) => active(n));
+// sixteenth grid per bar; a hit's timing error is measured against the grid line of its own recorded step, in local step lengths
+const gridCache = {}, eAt = b => d3.scaleLinear().domain(d3.range(D.per + 1)).range(D.edges[b]);
+const grid = b => { if (!gridCache[b]) { const e = eAt(b); gridCache[b] = Array.from({ length: 129 }, (_, j) => (b + e(D.per * j / 128)) * D.bar_s); } return gridCache[b]; };
+const offsetSteps = (t, step) => { if (t < 0) { const L = D.bar_s / 128; return Math.max(-0.45, Math.min(0.45, 3 * (t - Math.round(t / L) * L) / L)); }   // prelude: a plain sixteenth grid
+  const { b, k } = GV.step(D, t); if (b >= D.years.length) return 0; let j = k - ((k - step) % 16 + 16) % 16; if (k - j > 8) j += 16;
+  j = Math.max(0, Math.min(127, j)); const g = grid(b), len = g[j + 1] - g[j]; return Math.max(-0.45, Math.min(0.45, 3 * (t - g[j]) / len)); };
+// weekly counts by the render's week rules
+const hitWeek = seas.map(() => new Uint16Array(NW)), leadWeek = new Uint8Array(NW), deepWeek = new Uint8Array(NW);
+HT.forEach((t, j) => { const w = GV.grooveWeek(D, t); if (w >= 0) hitWeek[D.hits.sea[j]][w]++; });
+LT.forEach(t => { const w = GV.grooveWeek(D, t); if (w >= 0) leadWeek[w]++; });
+DPT.forEach(t => { const w = GV.grooveWeek(D, t); if (w >= 0) deepWeek[w]++; });
+const deepGain = new Float32Array(NW); DPT.forEach((t, j) => { const w = GV.grooveWeek(D, t); if (w >= 0) deepGain[w] = Math.max(deepGain[w], D.voices.deep.g[j]); });
+const tbnLoud = o => Math.pow(Math.max(0, Math.min(1, (o - 0.55) / 0.3)), 0.8);   // the render's trombone gain: faint just past 55 %, full at 85 %
+const hmax = d3.max(hitWeek, a => d3.max(a));
+/* memory dial (Fable's Map Challenge idea): per sea and ice year, the weeks it sat out */
+const NY = D.years.length, silYear = seas.map(s => { const a = new Uint8Array(NY); for (let w = 0; w < NW; w++) if (!live(s, w)) a[Math.floor(w / D.per)]++; return a; });
+const silTotal = silYear.map(a => a.reduce((x, y) => x + y, 0));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const TPT = css("--tpt"), TBN = css("--tbn");
+
+// ---------------- stage ----------------
+const S = GV.MAP.S, cv = $("stage"), g = GV.hidpi(cv, S, S), DPR = window.devicePixelRatio || 1;
+const iceCv = document.createElement("canvas"); iceCv.width = iceCv.height = Math.round(S * DPR); const ig = iceCv.getContext("2d"); ig.scale(DPR, DPR); let iceF = -1;
+const ink = a => `rgba(220,233,243,${a})`, HALO = "rgba(8,16,24,.85)";
+let U = 1, M = 1;                               // U: canvas px per CSS px (labels); M: a gentler scale for marks, so rings do not crowd a phone map
+const dot = (x, y, r, fill) => { g.fillStyle = HALO; g.beginPath(); g.arc(x, y, r + 1.2 * M, 0, 7); g.fill(); g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+function drawRing(x, y, r, s, w, t, coda, rIdle = 13, pv = null) {   // pv: the prelude's {on, dens} for this sea
+  if (pv ? !pv.on : coda || !live(s, w)) { const ri = rIdle * M; g.strokeStyle = "rgba(8,16,24,.6)"; g.lineWidth = 4 * M; g.beginPath(); g.arc(x, y, ri, 0, 7); g.stroke();
+    g.setLineDash([3 * M, 4 * M]); g.strokeStyle = "rgba(150,162,172,.95)"; g.lineWidth = 1.5 * M; g.beginPath(); g.arc(x, y, ri, 0, 7); g.stroke(); g.setLineDash([]); return; }
+  g.strokeStyle = HALO; g.lineWidth = 4.5 * M; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.strokeStyle = ink(0.8); g.lineWidth = 1.4 * M; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  const pat = pv ? GV.euclid(pv.dens, s.rot) : pattern(s, w);
+  for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + k * Math.PI / 8, px = x + r * Math.cos(a), py = y + r * Math.sin(a);
+    if (pat[k]) dot(px, py, 2.4 * M, ink(0.7)); else if (U < 1.6) { g.fillStyle = ink(0.3); g.beginPath(); g.arc(px, py, 1 * M, 0, 7); g.fill(); } }
+  if (GV.reduced || audio.paused) return;       // reduced motion or paused: the pattern stands still, no flashes
+  const win = 0.3;
+  for (let j = GV.lower(HT, t - win); j < HT.length && HT[j] <= t + 0.01; j++) {
+    if (D.hits.sea[j] !== s.i) continue;
+    const al = Math.min(1, 1 - Math.max(0, t - HT[j]) / win), a = -Math.PI / 2 + (D.hits.step[j] + offsetSteps(HT[j], D.hits.step[j])) * Math.PI / 8;
+    g.fillStyle = ink(0.5 + 0.5 * al); g.beginPath(); g.arc(x + r * Math.cos(a), y + r * Math.sin(a), (3.4 + 2.2 * al) * M, 0, 7); g.fill();
+  }
+}
+/* one tick per ice year, clockwise from the top; ink = weeks played, grey = weeks sat out; the dial fills as the piece plays */
+function drawDial(x, y, rD, s, W) {
+  const L = 7 * M, bNow = W.pre ? -1 : W.coda ? NY : W.b, kNow = W.coda ? 0 : W.k;
+  g.lineWidth = 0.8 * M; g.strokeStyle = "rgba(127,144,156,.28)"; g.beginPath(); g.arc(x, y, rD, 0, 7); g.stroke();
+  const inkP = new Path2D(), greyP = new Path2D();
+  for (let b = 0; b <= Math.min(bNow, NY - 1); b++) {
+    let played = 0, sil = 0;
+    if (b < bNow) { sil = silYear[s.i][b]; played = D.per - sil; }
+    else { for (let k = 0; k <= kNow; k++) live(s, b * D.per + k) ? played++ : sil++; }
+    const a = -Math.PI / 2 + (b + 0.5) * 2 * Math.PI / NY, c = Math.cos(a), sn = Math.sin(a), r1 = rD + L * played / D.per, r2 = r1 + L * sil / D.per;
+    if (played) { inkP.moveTo(x + rD * c, y + rD * sn); inkP.lineTo(x + r1 * c, y + r1 * sn); }
+    if (sil) { greyP.moveTo(x + r1 * c, y + r1 * sn); greyP.lineTo(x + r2 * c, y + r2 * sn); }
+  }
+  g.lineCap = "butt"; g.lineWidth = 3.4 * M; g.strokeStyle = HALO; g.stroke(inkP); g.stroke(greyP);
+  g.lineWidth = 1.8 * M; g.strokeStyle = ink(0.95); g.stroke(inkP); g.lineWidth = 1.4 * M; g.strokeStyle = "rgba(120,133,144,.95)"; g.stroke(greyP);
+  return rD + L;
+}
+function drawStage(t, W) {
+  U = Math.max(1, Math.min(2.4, S / (cv.clientWidth || S)));   // canvas px per CSS px: 11 px labels stay 11 px on a phone
+  M = 1 + 0.35 * (U - 1);
+  g.clearRect(0, 0, S, S); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1, 0, 7); g.clip(); g.drawImage(BASE, 0, 0);
+  const w = W.coda ? NW - 1 : W.f, coda = W.coda;
+  if (w !== iceF) { ig.clearRect(0, 0, S, S); GV.drawIce(ig, ICE, w); iceF = w; }
+  g.drawImage(iceCv, 0, 0, S, S); g.restore();
+  // brass at the rim: a gauge of total open water (length is the amount, not a direction), ticks at 0, 30 and 55 %
+  const o = coda || W.pre || !isFinite(ow(w)) ? 0 : ow(w), R = S / 2 - 7, a0 = -Math.PI / 2, A = v => a0 + 2 * Math.PI * v;
+  g.lineCap = "round"; g.strokeStyle = "rgba(127,144,156,.35)"; g.lineWidth = 3; [R, R - 10].forEach(rr => { g.beginPath(); g.arc(S / 2, S / 2, rr, 0, 7); g.stroke(); });
+  const lit = (TT, wnd) => { if (GV.reduced || audio.paused) return false; const j = GV.lower(TT, t - wnd); return j < TT.length && TT[j] <= t + 0.01; };
+  if (o > 0) { g.strokeStyle = o > 0.30 ? (lit(LT, 0.25) ? "#f0b84a" : TPT) : "rgba(179,193,204,.45)"; /* grey until the trumpet can sound */ g.lineWidth = o > 0.30 ? 6 : 3; g.beginPath(); g.arc(S / 2, S / 2, R, a0, A(o)); g.stroke(); }
+  if (o > 0.55) { g.globalAlpha = 0.25 + 0.75 * tbnLoud(o); /* as loud as it sounds: faint just past 55 % */ g.strokeStyle = lit(DPT, 0.9) ? "#b88040" : TBN; g.lineWidth = 6; g.beginPath(); g.arc(S / 2, S / 2, R - 10, A(0.55), A(o)); g.stroke(); g.globalAlpha = 1; }
+  g.lineCap = "butt"; g.font = Math.round(10 * U) + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  [[0, "0"], [0.30, "30 %"], [0.55, "55 %"]].forEach(([v, l]) => { const a = A(v); g.fillStyle = "rgba(179,193,204,.9)"; g.fillRect(S / 2 + (R - 16) * Math.cos(a) - 1, S / 2 + (R - 16) * Math.sin(a) - 1, 2, 2);
+    g.lineWidth = 3; g.strokeStyle = HALO; g.strokeText(l, S / 2 + (R - 26 * U) * Math.cos(a), S / 2 + (R - 26 * U) * Math.sin(a)); g.fillText(l, S / 2 + (R - 26 * U) * Math.cos(a), S / 2 + (R - 26 * U) * Math.sin(a)); });
+  // sea drummers
+  const fs = Math.round(11 * U); g.font = fs + "px system-ui, sans-serif"; g.textBaseline = "alphabetic";
+  const rMax = 36 * (1 + 0.15 * (U - 1)) + 4 * M;
+  const pvOf = s => W.pre ? { on: preIn(s, t), dens: preSea[s.name].dens } : null;
+  for (const s of ring) { const pv = pvOf(s), on = pv ? pv.on : !coda && live(s, w), r = (14 + 22 * (on ? (pv ? preSea[s.name].f : s.f[w]) : 0)) * (1 + 0.15 * (U - 1)); const rOut = drawDial(s.xy[0], s.xy[1], rMax, s, W); drawRing(s.xy[0], s.xy[1], r, s, w, t, coda, 13, pv);
+    // label placed outward from the pole, so neighbours (Kara, Barents) do not collide on a phone (Carbon review)
+    const dx = s.xy[0] - S / 2, dy = s.xy[1] - S / 2, dl = Math.hypot(dx, dy) || 1, tw = g.measureText(label(s.name)).width, rr = rOut + 3 * M + Math.abs(dx / dl) * tw / 2 + Math.abs(dy / dl) * fs * 0.6, lx = Math.max(tw / 2 + 24, Math.min(S - tw / 2 - 24, s.xy[0] + dx / dl * rr)), ly = s.xy[1] + dy / dl * rr + fs * 0.35;
+    g.lineWidth = 3; g.strokeStyle = HALO; g.lineJoin = "round"; g.strokeText(label(s.name), lx, ly);
+    g.fillStyle = on ? "rgba(230,237,242,.95)" : "rgba(150,162,172,.95)"; g.fillText(label(s.name), lx, ly); }
+  const pvc = pvOf(centre), onC = pvc ? pvc.on : !coda && live(centre, w);
+  const rc = 54 + 16 * (onC ? (pvc ? preSea[centre.name].f : centre.f[w]) : 0), rcOut = drawDial(S / 2, S / 2, 74, centre, W); drawRing(S / 2, S / 2, rc, centre, w, t, coda, 54, pvc);
+  g.lineWidth = 3; g.strokeStyle = HALO; g.strokeText("Central Arctic", S / 2, S / 2 - rcOut - 6); g.fillStyle = onC ? "rgba(230,237,242,.95)" : "rgba(150,162,172,.95)"; g.fillText("Central Arctic", S / 2, S / 2 - rcOut - 6);
+  // the wheel: eight drums at the pole, the outer ones drop first
+  const nn = coda ? D.coda.n : W.pre ? (t >= P.wheel_from ? 8 : 0) : D.nn[w], act = active(nn), wr = 28;
+  for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4, x = S / 2 + wr * Math.cos(a), y = S / 2 + wr * Math.sin(a);
+    if (!act.has(k)) { g.setLineDash([2, 3]); g.strokeStyle = "rgba(150,162,172,.9)"; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 6, 0, 7); g.stroke(); g.setLineDash([]); }
+    else dot(x, y, 5.5, ink(0.5)); }
+  if (GV.reduced || audio.paused) return;
+  const flash = (TT, X, col, rad) => { const win = 0.25; for (let j = GV.lower(TT, t - win); j < TT.length && TT[j] <= t + 0.01; j++) { const al = Math.min(1, 1 - (t - TT[j]) / win), a = -Math.PI / 2 + X[j] * Math.PI / 4;
+    g.fillStyle = col(al); g.beginPath(); g.arc(S / 2 + wr * Math.cos(a), S / 2 + wr * Math.sin(a), rad, 0, 7); g.fill(); } };
+  flash(coda ? CT : WT, coda ? D.voices.coda.x : D.voices.wheel.x, al => ink(0.4 + 0.6 * al), 7.5);
+  if (!coda) flash(DT, D.voices.drop.x, al => `rgba(150,160,168,${0.5 * al})`, 4);
+}
+
+// ---------------- score: aggregated to display columns, so no week is dropped by sampling ----------------
+const SC = $("score"), LW = 118, rowH = 13, DRUMS = ["Timpani", "Tumba", "Low log drum", "Conga", "Quinto", "High log drum", "Snare", "Triangle"],
+  rows = [{ k: "hdr", n: "The wheel · the whole Arctic's ice extent · high drum to low" }, ...DRUMS.map((n, slot) => ({ k: "drum", slot, n })).reverse(),
+    { k: "hdr", n: "Sea drummers · one per sea, each following its own ice" }, ...order.map(s => ({ k: "sea", s, n: label(s.name) })),
+    { k: "hdr", n: "Brass · total open water" }, { k: "lead", n: "Trumpet" }, { k: "deep", n: "Trombone" },
+    { k: "hdr", n: "Under the drums · ice volume" }, { k: "pad", n: "Pad (the tune)" }, { k: "gate", n: "Floor (drone)" }];
+const SH = rows.length * rowH + 26;
+let SW = 1100, sg, scoreImg, PW = 1;
+function buildScoreImg() {
+  PW = Math.max(1, Math.round((SW - LW - 8) * (window.devicePixelRatio || 1)));
+  // per-row values for a week w; w < 0 is a prelude week (data time preT(w)), drawn at the same pace as the bars
+  const drumOn = (slot, w) => w < 0 ? (preT(w) >= P.wheel_from ? 1 : 0) : ACT[D.nn[w]].has(slot) ? 1 : 0,
+    seaSil = (s, w) => w < 0 ? (preIn(s, preT(w)) ? 0 : 1) : live(s, w) ? 0 : 1,
+    seaHits = (s, w) => w < 0 ? (preIn(s, preT(w)) ? preSea[s.name].dens * 128 / 16 / D.per : 0) : hitWeek[s.i][w],
+    padW = w => w < 0 ? P.pad[0] : padPitch(w), gateW = w => w < 0 ? preGate(preT(w)) : D.gate[Math.floor(w / D.per)];
+  const c = document.createElement("canvas"); c.width = PW; c.height = rows.length; const x = c.getContext("2d"), im = x.createImageData(PW, rows.length), d = im.data;
+  const put = (r, px, rgb, a) => { const o = (r * PW + px) * 4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = Math.round(a); };
+  for (let px = 0; px < PW; px++) {
+    const w0 = Math.floor(px * NWX / PW) - PREW, w1 = Math.max(w0 + 1, Math.floor((px + 1) * NWX / PW) - PREW), n = w1 - w0, mean = f => { let s = 0; for (let w = w0; w < w1; w++) s += f(w); return s / n; };
+    rows.forEach((r, j) => {
+      if (r.k === "hdr") return;
+      if (r.k === "drum") { const on = mean(w => drumOn(r.slot, w)); if (on < 0.5) put(j, px, [111, 124, 134], 150); else put(j, px, [220, 233, 243], 60 + 195 * on); }
+      else if (r.k === "sea") { const sil = mean(w => seaSil(r.s, w));
+        if (sil >= 0.5) put(j, px, [111, 124, 134], 150); else put(j, px, [220, 233, 243], 40 + 215 * Math.sqrt(mean(w => seaHits(r.s, w)) / hmax)); }
+      else if (r.k === "lead") { const ld = mean(w => w < 0 ? 0 : leadWeek[w]); if (ld) put(j, px, [211, 154, 42], 90 + 165 * Math.min(1, ld / 6)); }
+      else if (r.k === "deep") { const dp = mean(w => w < 0 ? 0 : deepGain[w]); if (dp) put(j, px, [190, 130, 52], 30 + 225 * Math.min(1, dp / 0.6)); }   // shaded by loudness, as heard
+      else if (r.k === "pad") put(j, px, [220, 233, 243], 40 + 215 * (mean(padW) - 39) / 33);
+      else put(j, px, [127, 144, 156], 255 * mean(gateW));
+    });
+  }
+  x.putImageData(im, 0, 0); scoreImg = c;
+}
+function layoutScore() { SW = GV.cssW(SC); sg = GV.hidpi(SC, SW, SH); buildScoreImg(); }
+const xOfW = w => LW + (SW - LW - 8) * (w + PREW) / NWX, wOfX = x => Math.max(-PREW, Math.min(NW - 1, Math.floor((x - LW) / (SW - LW - 8) * NWX) - PREW));
+function drawScore(W) {
+  sg.clearRect(0, 0, SW, SH); sg.imageSmoothingEnabled = false;
+  sg.drawImage(scoreImg, 0, 0, PW, rows.length, LW, 4, SW - LW - 8, rows.length * rowH);
+  sg.font = "11px system-ui, sans-serif"; sg.textAlign = "right"; sg.textBaseline = "middle"; sg.fillStyle = "#b3c1cc";
+  rows.forEach((r, j) => { if (r.k !== "hdr") sg.fillText(r.n, LW - 8, 4 + j * rowH + rowH / 2); });
+  sg.textAlign = "left"; sg.font = "600 10px system-ui, sans-serif"; sg.fillStyle = "#7f909c";
+  rows.forEach((r, j) => { if (r.k === "hdr") sg.fillText(r.n.toUpperCase(), LW, 4 + j * rowH + rowH / 2 + 1); });
+  sg.font = "11px system-ui, sans-serif"; sg.textAlign = "right";
+  sg.fillStyle = "rgba(11,20,28,1)"; for (let j = 1; j < rows.length; j++) sg.fillRect(LW, 4 + j * rowH - 0.5, SW - LW - 8, 1);
+  sg.textAlign = "center"; sg.textBaseline = "top"; sg.fillStyle = "#7f909c";
+  const every = SW - LW < 420 ? 10 : 5; D.years.forEach((y, b) => { if (y % every === 0) { const x = xOfW(b * D.per); sg.fillRect(x, 4 + rows.length * rowH, 1, 4); sg.fillText(y, x, 9 + rows.length * rowH); } });
+  if (PREW) { sg.fillStyle = "rgba(124,196,255,.07)"; sg.fillRect(LW, 4, xOfW(0) - LW, rows.length * rowH); sg.fillStyle = "#7f909c"; sg.textAlign = "left";
+    if (xOfW(D.per) - LW > sg.measureText("prelude").width + 20) sg.fillText("prelude", LW, 9 + rows.length * rowH); }   // only where it clears the first year label (Hydrogen B10)
+  const px = W.coda ? SW - 8 : W.pre ? xOfW(W.t * D.per / D.bar_s) : xOfW(W.f + 0.5); sg.fillStyle = "#7cc4ff"; sg.fillRect(Math.round(px), 2, 1.5, rows.length * rowH + 4);
+}
+
+// ---------------- EDA: small multiples and strips ----------------
+const MW = 220, MH = 100, mult = $("mult"), mcs = [];
+order.forEach(s => { const f = document.createElement("figure"), c = document.createElement("figcaption"), cv2 = document.createElement("canvas"); c.textContent = label(s.name) + (silTotal[s.i] ? ` · silent ${silTotal[s.i]} weeks` : " · never silent"); cv2.setAttribute("role", "img"); cv2.setAttribute("aria-label", label(s.name) + ": one column per ice year from 1979 to 2026, one row per week from late October to September; brighter is more ice, grey is a silent week"); f.append(c, cv2); mult.append(f); mcs.push({ s, cv: cv2, g: GV.hidpi(cv2, MW, MH) }); });
+const GX = 4, GY = 2, GWd = MW - 8, GH = MH - 16;   // grid box inside each panel; year labels underneath
+const multImgs = mcs.map(({ s }) => { const c = document.createElement("canvas"); c.width = NY; c.height = D.per; const x = c.getContext("2d"), im = x.createImageData(NY, D.per), d = im.data;
+  for (let b = 0; b < NY; b++) for (let k = 0; k < D.per; k++) { const w = b * D.per + k, v = s.f[w], o = (k * NY + b) * 4;
+    if (!isFinite(v)) continue; const [r, gg, bb, a] = live(s, w) ? [220, 233, 243, 40 + 215 * Math.min(1, v)] : [111, 124, 134, 150];
+    d[o] = r; d[o + 1] = gg; d[o + 2] = bb; d[o + 3] = Math.round(a); }
+  x.putImageData(im, 0, 0); return c; });
+function drawMult(W) { const b = W.coda ? NY - 1 : W.b, k = W.coda ? D.per - 1 : W.k;
+  mcs.forEach((m, i) => { m.g.clearRect(0, 0, MW, MH); m.g.imageSmoothingEnabled = false; m.g.drawImage(multImgs[i], GX, GY, GWd, GH);
+    m.g.font = "10px system-ui, sans-serif"; m.g.fillStyle = "#9aaab6"; m.g.textBaseline = "alphabetic"; m.g.textAlign = "left"; m.g.fillText("1979", GX, MH - 2); m.g.textAlign = "right"; m.g.fillText("2026", GX + GWd, MH - 2);
+    if (i === 0) { m.g.textAlign = "center"; m.g.fillText("Oct at top · Sep at bottom", GX + GWd / 2, MH - 2); }
+    if (W.pre) return;
+    const px = GX + GWd * (b + 0.5) / NY, py = GY + GH * (k + 0.5) / D.per; m.g.fillStyle = "rgba(124,196,255,.55)"; m.g.fillRect(px - 0.6, GY, 1.2, GH); m.g.fillStyle = "#7cc4ff"; m.g.fillRect(px - 2.5, py - 1.2, 5, 2.4); }); }
+mcs.forEach(({ s, cv: c }) => { const at = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * MW / r.width, y = (e.clientY - r.top) * MH / r.height,
+    b = Math.floor((x - GX) / GWd * NY), k = Math.floor((y - GY) / GH * D.per); return b >= 0 && b < NY && k >= 0 && k < D.per ? b * D.per + k : -1; };
+  c.addEventListener("mousemove", e => { const w = at(e); if (w < 0) { tip.style.display = "none"; return; } const v = s.f[w];
+    weekTip(e, w, `${label(s.name)}: ${isFinite(v) ? "ice " + Math.round(v * 100) + " % of its max" : "no data"} · ${live(s, w) ? "drummer playing" : "silent"}`); });
+  c.addEventListener("mouseleave", () => tip.style.display = "none");
+  c.addEventListener("click", e => { const w = at(e); if (w >= 0) seekW(w); }); });
+const playing = Uint8Array.from({ length: NW }, (_, w) => seas.reduce((n, s) => n + (live(s, w) ? 1 : 0), 0));
+const STH = 110; let stw = 1100, sdg, sog;
+function layoutStrips() { stw = GV.cssW($("s-drum")); sdg = GV.hidpi($("s-drum"), stw, STH); sog = GV.hidpi($("s-ow"), stw, STH); }
+const sx = w => LW + (stw - LW - 8) * w / NW;
+function axes(c, ticks, fmt, title) { c.font = "11px system-ui, sans-serif"; c.fillStyle = "#7f909c"; c.textAlign = "right"; c.textBaseline = "middle";
+  ticks.forEach(([v, y]) => { c.fillText(fmt(v), LW - 8, y); c.fillStyle = "rgba(36,56,74,.8)"; c.fillRect(LW, Math.round(y), stw - LW - 8, 1); c.fillStyle = "#7f909c"; });
+  c.textAlign = "left"; c.fillText(title, 6, 10);
+  c.textAlign = "center"; c.textBaseline = "top"; D.years.forEach((y, b) => { if (y % 10 === 0) c.fillText(y, sx(b * D.per), STH - 14); }); }
+function drawStrips(W) {
+  const w0 = W.coda ? NW - 1 : W.f, yD = v => STH - 20 - (STH - 34) * v / 10;
+  sdg.clearRect(0, 0, stw, STH); axes(sdg, [[0, yD(0)], [5, yD(5)], [10, yD(10)]], v => v, "drummers");
+  sdg.beginPath(); sdg.moveTo(sx(0), yD(0)); for (let w = 0; w < NW; w++) { sdg.lineTo(sx(w), yD(playing[w])); sdg.lineTo(sx(w + 1), yD(playing[w])); } sdg.lineTo(sx(NW), yD(0)); sdg.closePath();
+  sdg.fillStyle = "rgba(220,233,243,.45)"; sdg.fill();   // one envelope, no overplotted bars (Carbon review)
+  sdg.fillStyle = "#7cc4ff"; sdg.fillRect(sx(w0), 14, 1.5, STH - 34);
+  const yO = v => STH - 20 - (STH - 34) * v;
+  sog.clearRect(0, 0, stw, STH); axes(sog, [[0, yO(0)], [0.5, yO(0.5)], [1, yO(1)]], v => Math.round(v * 100) + " %", "open water");
+  sog.setLineDash([3, 3]); sog.strokeStyle = "rgba(211,154,42,.6)"; [0.30, 0.55].forEach(v => { sog.beginPath(); sog.moveTo(LW, yO(v)); sog.lineTo(stw - 8, yO(v)); sog.stroke(); }); sog.setLineDash([]);
+  sog.strokeStyle = "rgba(220,233,243,.75)"; sog.lineWidth = 0.8; sog.beginPath(); for (let w = 0; w < NW; w++) w ? sog.lineTo(sx(w), yO(ow(w))) : sog.moveTo(sx(w), yO(ow(w))); sog.stroke();
+  for (let w = 0; w < NW; w++) { if (leadWeek[w]) { sog.fillStyle = TPT; sog.fillRect(sx(w), yO(ow(w)) - 7, 1.4, 4); } if (deepWeek[w]) { sog.globalAlpha = 0.25 + 0.75 * Math.min(1, deepGain[w] / 0.6); sog.fillStyle = TBN; sog.fillRect(sx(w), yO(ow(w)) + 3, 1.4, 4); sog.globalAlpha = 1; } }
+  sog.fillStyle = "#7cc4ff"; sog.fillRect(sx(w0), 14, 1.5, STH - 34);
+}
+
+// ---------------- table ----------------
+$("tbl").innerHTML = "<thead><tr><th>Year</th><th>Wheel notes</th><th>Dropped</th><th>Drummers in Oct</th><th>Trumpet notes</th><th>Ice volume (1000 km³)</th><th>Floor gate</th></tr></thead><tbody>" +
+  D.rows.map(r => `<tr><td>${r.y}</td><td>${r.played}</td><td>${r.dropped}</td><td>${r.seas_iced_oct}</td><td>${r.lead_notes}</td><td>${r.vol.toFixed(1)}</td><td>${r.gate.toFixed(2)}</td></tr>`).join("") + "</tbody>";
+
+// ---------------- readout, hover, seek ----------------
+const date = w => META.frame_dates[w] ? new Date(META.frame_dates[w] + "T00:00Z").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+let lastR = "";
+let lastAria = -1;
+function readout(W) {
+  const as = Math.round(GV.audioT()); if (as !== lastAria) { lastAria = as; SC.setAttribute("aria-valuenow", as); }
+  if (W.pre) { const n = seas.filter(s => preIn(s, W.t)).length, wh = W.t >= P.wheel_from, key = `pre${n}${wh}${W.t >= P.floor_from}`;
+    if (key === lastR) return; lastR = key;
+    $("r-year").textContent = "Prelude"; $("r-date").textContent = "the average year of 1979 to 1988, before the record starts";
+    $("r-drum").textContent = `${n} of 10 joined`; $("r-wheel").textContent = wh ? "8 of 8 drums, no groove" : "not yet";
+    $("r-ow").textContent = "not sounded"; $("r-brass").textContent = "none"; $("r-pad").textContent = "G2 and D3 held, the coda's fifth two octaves down";
+    $("r-gate").textContent = W.t >= P.floor_from ? Math.round(P.gate * 100) + " %, the 1980s average" : "not yet";
+    SC.setAttribute("aria-valuetext", `prelude, ${n} of 10 drummers joined`); return; }
+  const w = W.coda ? NW - 1 : W.f, key = W.coda ? "coda" : String(w); if (key === lastR) return; lastR = key;
+  $("r-year").textContent = W.coda ? "Coda" : "Ice year " + D.years[W.b];
+  $("r-date").textContent = W.coda ? "six October days, the wheel restarts thin" : `week ${W.k + 1} of 52 · ${date(w)}`;
+  const on = W.coda ? 0 : seas.filter(s => live(s, w)).length; $("r-drum").textContent = `${on} of 10`;
+  $("r-wheel").textContent = (W.coda ? D.coda.n : D.nn[w]) + " of 8 drums";
+  $("r-ow").textContent = W.coda ? "not sounded" : Math.round(ow(w) * 100) + " %";
+  $("r-brass").textContent = W.coda ? "none" : ow(w) > 0.55 ? (tbnLoud(ow(w)) < 0.3 ? "trumpet; trombone very quiet" : "trumpet and trombone") : ow(w) > 0.30 ? "trumpet" : "none";
+  $("r-pad").textContent = W.coda ? "G and D held, an open fifth" : NOTE(padPitch(w));
+  const gt = W.coda ? 0 : D.gate[W.b]; $("r-gate").textContent = gt >= 0.999 ? "full" : gt <= 0.001 ? "gone" : Math.round(gt * 100) + " %";
+  SC.setAttribute("aria-valuetext", W.coda ? "coda" : `${D.years[W.b]}, week ${W.k + 1}`);
+}
+function weekTip(e, w, extra) { if (w < 0 || w >= NW) { tip.style.display = "none"; return; } const b = Math.floor(w / D.per), k = w % D.per;
+  tip.innerHTML = `<b>${D.years[b]}</b> · week ${k + 1} · ${date(w)}<br>${extra}`; GV.place(tip, e); }
+SC.addEventListener("mousemove", e => { const r = SC.getBoundingClientRect(), x = (e.clientX - r.left) * SW / r.width, y = (e.clientY - r.top) * SH / r.height, w = wOfX(x), j = Math.floor((y - 4) / rowH), row = rows[j];
+  if (!row || row.k === "hdr" || x < LW || x > SW - 8) { tip.style.display = "none"; return; }
+  let v = "";
+  if (w < 0) { const tw = preT(w), ps = row.s && preSea[row.s.name];
+    v = row.k === "drum" ? `${row.n}: ${tw >= P.wheel_from ? "playing, no groove" : "not yet in"}` : row.k === "sea" ? `${row.n}: ${preIn(row.s, tw) ? "playing " + ps.dens + " of 16, its 1979 to 1988 average ice (" + Math.round(ps.f * 100) + " %)" : "joins at " + GV.fmt(ps.enter + PRE)}`
+      : row.k === "pad" ? "pad: G2 and D3 held" : row.k === "gate" ? `floor drone: ${Math.round(preGate(tw) * 100)} %` : "no brass in the prelude";
+    tip.innerHTML = `<b>Prelude</b> · ${GV.fmt(tw + PRE)} · the 1979 to 1988 average year<br>${v}`; GV.place(tip, e); return; }
+  if (row.k === "drum") v = `${row.n}: ${ACT[D.nn[w]].has(row.slot) ? "in the wheel" : "dropped (the ice has taken its note)"} · ${D.nn[w]} of 8 drums play`;
+  else if (row.k === "pad") v = `pad: ${NOTE(padPitch(w))}; ice volume ${D.vol[Math.floor(w / D.per)].toFixed(1)} thousand km³ (low note = thick ice, high = thin)`; else if (row.k === "sea") v = `${row.n}: ${live(row.s, w) ? hitWeek[row.s.i][w] + " hits (pattern " + row.s.dens[w] + " of 16), ice " + Math.round(row.s.f[w] * 100) + " % of its max" : "silent (ice " + (isFinite(row.s.f[w]) ? Math.round(row.s.f[w] * 100) + " %" : "no data") + ")"}`;
+  else if (row.k === "lead") v = `trumpet: ${leadWeek[w]} notes, open water ${Math.round(ow(w) * 100)} %`; else if (row.k === "deep") v = `trombone: ${deepWeek[w]} notes${deepWeek[w] ? ", loudness " + Math.round(deepGain[w] * 100) + " % of full (full from about 85 % open water)" : ""}`; else v = `floor drone: ${Math.round(D.gate[Math.floor(w / D.per)] * 100)} %`;
+  weekTip(e, w, v); });
+SC.addEventListener("mouseleave", () => tip.style.display = "none");
+const seekW = w => { w = Math.max(-PREW, Math.min(NW - 1, w)); GV.seek(w < 0 ? Math.max(-PRE, preT(w)) : GV.weekMid(D, Math.floor(w / D.per), w % D.per)); };
+SC.addEventListener("click", e => { const r = SC.getBoundingClientRect(), x = (e.clientX - r.left) * SW / r.width; if (x >= LW) seekW(wOfX(x)); });
+SC.addEventListener("keydown", e => { const W = GV.where(D, GV.now()), w = W.coda ? NW - 1 : W.pre ? Math.floor(W.t * D.per / D.bar_s) : W.f;
+  if (e.key === "ArrowRight") { seekW(w + (e.shiftKey ? D.per : 1)); e.preventDefault(); } if (e.key === "ArrowLeft") { seekW(w - (e.shiftKey ? D.per : 1)); e.preventDefault(); } });
+for (const id of ["s-drum", "s-ow"]) { const c = $(id);
+  c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * stw / r.width, w = Math.floor((x - LW) / (stw - LW - 8) * NW);
+    if (x < LW || w >= NW) { tip.style.display = "none"; return; } weekTip(e, w, id === "s-drum" ? `${playing[w]} drummers playing` : `open water ${Math.round(ow(w) * 100)} % · trumpet ${leadWeek[w]} · trombone ${deepWeek[w]}`); });
+  c.addEventListener("mouseleave", () => tip.style.display = "none");
+  c.addEventListener("click", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * stw / r.width; if (x >= LW) seekW(Math.floor((x - LW) / (stw - LW - 8) * NW)); }); }
+$("save").onclick = () => { const t = GV.now(), W = GV.where(D, t), w = W.coda ? NW - 1 : W.f;
+  if (W.pre) { GV.exportState({ page: "drumline", version: "v3-r5", t, audio_t: t + PRE, prelude: true, link: location.pathname + "?t=" + (t + PRE).toFixed(2),
+    note: "prelude: the average year of 1979 to 1988, before the record starts", wheel_drums: t >= P.wheel_from ? 8 : 0, floor_gate: +preGate(t).toFixed(3),
+    seas: Object.fromEntries(P.seas.map(x => [x.name, { joins_at_audio_s: x.enter + PRE, playing: t >= x.enter, mean_ice_share_1979_1988: x.f, pattern_hits_of_16: x.dens }])) }); return; }   // Hydrogen B4
+  GV.exportState({ page: "drumline", version: "v3-r5", t, audio_t: t + PRE, prelude: false, link: location.pathname + "?t=" + (t + PRE).toFixed(2), year: W.coda || W.pre ? null : D.years[W.b], week: W.coda ? null : W.k + 1, coda: W.coda, date: W.coda ? null : META.frame_dates[w],
+    wheel_drums: W.coda ? D.coda.n : D.nn[w], open_water: W.coda ? null : ow(w), floor_gate: W.coda ? 0 : D.gate[W.b],
+    seas: Object.fromEntries(seas.map(s => [s.name, { ice_share: isFinite(s.f[w]) ? +s.f[w].toFixed(3) : null, playing: !W.coda && live(s, w), pattern_hits_of_16: W.coda ? 0 : s.dens[w], silent_weeks_so_far: W.coda ? silTotal[s.i] : silYear[s.i].slice(0, W.b).reduce((x, y) => x + y, 0), hits_this_week: W.coda ? 0 : hitWeek[s.i][w] }])) }); };
+
+// ---------------- loop: redraw the stage while playing; static layers only when the week changes ----------------
+SC.setAttribute("aria-valuemax", Math.round(D.duration_s));   // audio time, prelude included (Hydrogen B8)
+layoutScore(); layoutStrips();
+addEventListener("resize", () => { GV.hidpi(cv, S, S); layoutScore(); layoutStrips(); draw(true); });
+let lastStatic = -1, lastT = -1;
+function draw(force) {
+  const t = GV.now(); if (!force && t === lastT) return; lastT = t;
+  const W = GV.where(D, t), w = W.coda ? NW : W.pre ? Math.floor(t * D.per / D.bar_s) : W.f;
+  if (force || !GV.reduced || w !== lastStatic) drawStage(t, W);
+  readout(W); GV.tick();
+  if (force || w !== lastStatic) { drawScore(W); drawMult(W); drawStrips(W); lastStatic = w; }
+}
+const loop = () => { draw(false); requestAnimationFrame(loop); };
+draw(true); requestAnimationFrame(loop);
+window.__gv = { D, audio, draw, ready: true };
+// inside a frame (the Map Challenge day page), report the page height so the frame can take it
+// (the content's own height, not scrollHeight, which never drops below the frame's current height: Hydrogen B5)
+if (parent !== window) { const main = document.querySelector("main"); new ResizeObserver(() => parent.postMessage({ day25Height: Math.ceil(main.getBoundingClientRect().bottom + scrollY + 32) }, "*")).observe(main); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+---
+pagetitle: "Day 25 Is this a map?: The thinning line"
+description: "A drum line on the Arctic seas, 1979 to 2026: ten drummers, one per sea, each falling silent as its ice goes, on a polar map that draws the same data."
+image: img/og/day25.png
+format:
+  html:
+    theme: none
+    css: styles.css
+    toc: false
+    title-block-style: none
+    page-layout: custom
+---
+
+::: {.wrap .day}
+
+<nav class="crumb"><a href="index.html">30 Day Map Challenge 2026</a> <span>/</span> Day 25</nav>
+
+<header>
+<p class="kicker">Day 25 · Is this a map? · 25 November 2026</p>
+<h1>The thinning line</h1>
+<p class="d25-deck">A drum line on the Arctic seas, 1979 to 2026</p>
+<p class="sub">Ten drummers stand on ten Arctic seas. Each plays while its sea holds ice and falls silent as the ice goes, so the music is a map you hear: of where the ice is, week by week, for 48 years. The picture below draws the same data. Headphones help; the seas are placed left to right by longitude.</p>
+{{< dates >}}
+</header>
+
+```{=html}
+<style>
+.day header .d25-deck { font: italic 400 19px/1.35 var(--serif); color: var(--ink); margin: 2px 0 10px; max-width: 46ch; }
+.d25-frame { width: 100%; height: 2600px; border: 0; display: block; background: #0b141c; }
+.d25-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; }
+.d25-fold summary { font-size: 14px; }
+</style>
+<p class="d25-links small"><a href="day25/drumline.html">Open the piece on its own page</a> <a href="day25/drumline.html?t=570">September 2012, the lowest ice</a> <a href="day25/audio/arctic-genre-drumline-full-v3.mp3">Audio only (MP3, 13 min 33 s)</a> <a href="#how-it-sounds">How it sounds</a> <a href="#methods">Methods</a></p>
+<iframe class="d25-frame" id="d25-frame" src="day25/drumline.html" title="The thinning line: a polar map of the Arctic seas with ten drummers, a score and the sea-ice record, with a player" allow="autoplay" allowfullscreen></iframe>
+<script>
+// The listening page reports its height; the frame takes it, so the map, score and record read as one page.
+addEventListener("message", (e) => {
+  const f = document.getElementById("d25-frame");
+  if (f && e.origin === location.origin && e.source === f.contentWindow && e.data && typeof e.data.day25Height === "number") f.style.height = Math.max(600, Math.min(20000, e.data.day25Height)) + "px";
+});
+</script>
+```
+
+```{=html}
+<details class="formula d25-fold" id="how-it-sounds"><summary>How it sounds</summary>
+<ul class="small">
+<li><b>The sea drummers.</b> One tuned snare drummer per sea, each following its own ice: more notes the more ice it holds, looser timing as the sea opens, and silence below 15 % of that sea's own maximum. The Pacific seas stand near; the Atlantic seas stand further back and play a few milliseconds late.</li>
+<li><b>The wheel.</b> Eight drums at the pole, timpani to triangle, keep the clock of <i>The Wheel</i>, set by the whole Arctic's ice extent. As it shrinks, the outermost drums drop first, then the next pair in.</li>
+<li><b>The brass.</b> A trumpet enters when more than 30 % of the Arctic's seas are open water; a trombone joins above 55 %, faint at first and full by about 85 %.</li>
+<li><b>Under the drums.</b> A soft pad follows ice volume: low while the ice is thick, climbing as it thins. A bass drum and a low C hold the floor while the volume is high and fade as it falls; from 2011 the band plays without ground under it. The room around the band is short and dark while the ice is wide, long and bright as the sea opens.</li>
+<li><b>The prelude and the coda.</b> The piece opens with 28 seconds built from the average year of 1979 to 1988: the floor, then the wheel, then each drummer joining in turn around the pole at its own average ice. It closes with six October days: no drummers, the wheel restarting thin, and the pad holding an open fifth high in its range.</li>
+</ul>
+</details>
+<details class="formula d25-fold" id="methods"><summary>Methods</summary>
+<ol class="small">
+<li>Each ice year is one 16-second bar from late October to the next October, 52 weeks, so September falls near the end of each bar. The Wheel's rubato carries over: the weeks press forward in the freeze-up and drag in the melt.</li>
+<li>Each sea's weekly extent comes from NSIDC's regional daily extent, as a share of that sea's own 1979 to 2026 maximum; a drummer plays a Euclidean pattern of 2 to 9 hits in 16, set by that share.</li>
+<li>The polar map draws NSIDC's weekly concentration grids in the polar stereographic projection NSIDC uses (EPSG:3411), with GEBCO terrain and Natural Earth's permanent land ice.</li>
+<li>The page reads the render's own event score, every note with its time, so a hit drawn on the map is a hit you hear.</li>
+</ol>
+</details>
+<details class="formula d25-fold"><summary>Checks</summary>
+<ul class="small">
+<li>The export checks that every one of the 31,977 events in the score reaches the page, and that the wheel's notes per year match the score in all 48 years.</li>
+<li>The prelude's hits sit on each drummer's pattern from the moment it enters; the 48 years after it match the take without a prelude, note for note.</li>
+<li>Tested in headless Chromium (desktop, high-density and phone widths) and Firefox: deep links, playback, prelude, coda, the JSON export and the layout.</li>
+</ul>
+</details>
+<details class="formula d25-fold"><summary>Limitations</summary>
+<ul class="small">
+<li>Extent says where the ice is, not how thick it is. Thickness reaches the sound only through PIOMAS ice volume, which is a model; PIOMAS for March to September 2026 repeats 2025.</li>
+<li>A drummer's 15 % cut is against its own sea's maximum, a local measure; it is not NSIDC's 15 % concentration edge for extent.</li>
+<li>Permanent land ice is drawn fixed; its change is not shown.</li>
+<li>The render scripts are kept in a private workbench; the page, its data and the audio are published here.</li>
+</ul>
+</details>
+<details class="formula d25-fold"><summary>Data, code and licence</summary>
+<p class="small">Sea ice: NSIDC Sea Ice Index, Version 4 (G02135), <a href="https://doi.org/10.7265/a98x-0f50">doi:10.7265/a98x-0f50</a>, weekly concentration grids and regional daily extent; derived by me, not reviewed by NSIDC. Ice volume: PIOMAS v2.1, Polar Science Center, University of Washington. Terrain: GEBCO 2025 Grid. Permanent land ice: Natural Earth glaciated areas (public domain). Instruments: VSCO 2 Community Edition, Versilian Studios (CC0). Drawing: d3 7.9.0 (ISC). Page and data in the repository at <a href="https://github.com/cordilleran/MapChallenge2026">github.com/cordilleran/MapChallenge2026</a>, <code>day-25/</code> and <code>site/day25/</code>. <a href="day25/data/drumline.json">Event score and weekly data (JSON)</a>. Code MIT; page, images and audio CC BY 4.0.</p>
+<p class="small">I chose the theme, the voices and the changes along the way (the trombone, the named drums, the year dials, the prelude). Claude Code (Anthropic; Claude Opus 5.5) built the render, the data export, the page and its tests. Claude Fable 5.2 and Gemini (Carbon, Neon and Hydrogen, through Antigravity) reviewed the page and its code.</p>
+</details>
+```
+
+:::

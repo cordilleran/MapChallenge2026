@@ -56,6 +56,14 @@
 - **GeoNames** place names, CC BY 4.0.
 - **pvlib** (BSD-3-Clause; Anderson et al. 2023), **numba** (BSD-2-Clause), **NumPy**, **SciPy**, **pandas** (BSD-3-Clause), **rasterio** (BSD-3-Clause), **pyproj** (MIT) and **Pillow** (MIT-CMU) are used by the scripts; installed from PyPI (`day-17/requirements.txt`), not redistributed. The map uses the vendored three.js listed below.
 
+## Day 25 (Is this a map?): data and samples
+- **NSIDC Sea Ice Index, Version 4** (G02135, <https://doi.org/10.7265/a98x-0f50>), National Snow and Ice Data Center: weekly concentration grids and regional daily extent. `site/day25/assets/ice_weekly.txt` holds weekly frames resampled from the grids and `site/day25/data/drumline.json` weekly shares derived from the extent; derived by the author, not reviewed by NSIDC. Cite as NSIDC asks.
+- **PIOMAS v2.1** ice volume, Polar Science Center, Applied Physics Laboratory, University of Washington: monthly volume, used for the pad and the floor (12-month mean gate), published here only as per-year values in `drumline.json`.
+- **GEBCO 2025 Grid** (GEBCO Compilation Group), public domain with attribution: the polar terrain `site/day25/assets/terrain_3411.png`.
+- **Natural Earth** glaciated areas, public domain: `site/day25/assets/glacier_mask.png`.
+- **VSCO 2 Community Edition** (Versilian Studios), CC0: the drum and brass samples heard in the audio; the samples themselves are not redistributed.
+- **d3 7.9.0**, ISC, © Mike Bostock: `site/day25/d3.min.js`.
+
 ## Day 27 (New tool): data and software
 - **HYDAT** (Water Survey of Canada, Environment and Climate Change Canada), release of 17 July 2026: daily flows, 2021 instantaneous peaks and station tables. *Contains information licensed under the Open Government Licence - Canada* (<https://open.canada.ca/en/open-government-licence-canada>). `site/day27/data/gauges.json` holds daily means, ratios and percentiles computed from it; it is not an official Water Survey of Canada product.
 - **USGS National Water Information System**: daily and 15-minute discharge and site tables. U.S. government work, public domain.

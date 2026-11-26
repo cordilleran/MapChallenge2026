@@ -11,6 +11,7 @@ project:
     - img/
     - day09/
     - day10/
+    - day25/      # Day 25: the listening page (built by the sonification workbench's genre-viz/build.sh public)
     - day27/      # Day 27: the built React page (day-27/app, npm run build)
     - favicon.ico
 shortcodes:
