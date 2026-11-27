@@ -29,7 +29,35 @@ The piece opens with a 28-second prelude built from the average year of 1979 to 
 - Extent says where ice is, not how thick; thickness reaches the sound only through PIOMAS volume, which is a model, not a measurement. PIOMAS for March to September 2026 repeats 2025.
 - Each sea's 15 % cut is against its own maximum, so a drummer's silence is a local measure; it is not the 15 % concentration edge NSIDC uses for extent.
 - Permanent land ice is drawn fixed from Natural Earth; its change is not shown.
-- The render and data scripts are kept in a private workbench and are not in this repository, so the audio cannot be rebuilt from here. The page and its data are here in full.
+- A rebuild depends on the data as NSIDC and PIOMAS serve them on the day; later revisions could change it. Compare against the checksums below.
+
+## Reproduce
+
+The render and page-data scripts are in [sonify-viz](https://github.com/cordilleran/sonify-viz) (MPL 2.0), commit `e619683`. They rebuilt this take byte for byte on 26 November 2026, from a clean clone and a fresh data download.
+
+```bash
+git clone https://github.com/cordilleran/sonify-viz && cd sonify-viz && git checkout e619683
+pip install -r requirements.txt          # Python 3.13; also needs ffmpeg
+cd scripts
+python fetch_samples.py                  # VSCO 2 CE instruments, about 500 MB, into samples/
+python fetch_arctic.py                   # NSIDC extent, PIOMAS volume -> data/arctic/arctic_daily.json
+python arctic_genre_full.py drumline --prelude roll    # about 2 minutes and 9.5 GB of memory
+python arctic_genre_viz_export.py OUT_DIR              # the page data, drumline.json
+```
+
+SHA-256 of the results (WAV and JSON in `rendered/arctic/genre/` and `OUT_DIR`, MP3 here in `site/day25/audio/`):
+
+| File | SHA-256 |
+|---|---|
+| `arctic_genre_drumline_full_v3.wav` | `aa6a8aeff96fcdacc4f1d9040405523a8abbb43b7cdbab695f53c1db045f615c` |
+| `arctic-genre-drumline-full-v3.mp3` | `ed76592091125b275471b7bb303efc543d9a2a545db039699719faafe61b83bb` |
+| `drumline.json` | `ab59f920d5499fb0e1c7c7b2a1ddd9e14ac662777fa7d98b663b7991246539ef` |
+
+The MP3 depends on your ffmpeg build, so compare the WAV first.
+
+## Credit
+
+The drum line's sound is inspired by the brass-and-drums instrumentation and marching energy of the band Meute. It uses no samples, recordings or transcriptions of their music, and is not affiliated with or endorsed by them. The instruments are VSCO 2 Community Edition samples, and every note comes from the sea-ice data.
 
 ## Sources and licence
 

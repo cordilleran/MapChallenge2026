@@ -14,7 +14,7 @@ Add `?t=` and a number of seconds (audio time, as the clock shows it) to a page'
 - `common.js` holds the shared clock (rubato bars, week rules), the player, the map projection (NSIDC polar stereographic, EPSG:3411) and the ice drawing. The pages are plain HTML, canvas and d3; there is no build step.
 - `tests/` holds a headless smoke test: deep link, 6 s of playback, the coda, the JSON export, and no sideways overflow, in Chromium at 1x, 2x and phone width, and in Firefox.
 
-The render and export scripts are kept in a private workbench and are not part of this folder.
+The render and export scripts are published in sonify-viz (`scripts/arctic_genre_full.py`, `scripts/arctic_genre_viz_export.py`); run the exporter with this folder's `data/` as its argument. The drum line's sound is inspired by the brass-and-drums instrumentation and marching energy of the band Meute. It uses no samples, recordings or transcriptions of their music, and is not affiliated with or endorsed by them; every note comes from the sea-ice data.
 
 ## Data and credits
 
