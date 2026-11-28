@@ -83,3 +83,11 @@
 
 ## Third-party requests
 - None. Every file the pages use is in this repository; the Leaflet page has no tile service.
+## Day 28 (Senses: Feeling): data
+- **GLSEA** ice concentration and surface temperature, NOAA GLERL and CoastWatch Great Lakes Node, with U.S. National Ice Center charts. U.S. government work, public domain. Packed for the page in `site/day28/data/`.
+- **ERA5** and **ERA5-Land** (Hersbach et al. 2020, doi:10.1002/qj.3803; Muñoz-Sabater et al. 2021, doi:10.5194/essd-13-4349-2021), Copernicus Climate Change Service. *Contains modified Copernicus Climate Change Service information 2026.* Packed in `site/day28/data/`.
+- **HydroBASINS** and **HydroRIVERS** (HydroSHEDS; Lehner and Grill 2013, doi:10.1002/hyp.9740). Free for non-commercial and commercial use with attribution (<https://www.hydrosheds.org/terms-of-use>). The basin outline and 1,398 reaches in `site/day28/data/`.
+- **Copernicus DEM GLO-90** (doi:10.5270/ESA-c5d3d65). © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. In the relief picture `site/day28/img/`.
+- **NOAA NCEI Great Lakes bathymetry**, Lake Superior 3 arc-second grid. Public domain. In the relief picture and the lake mask.
+- **USGS NWIS** daily discharge (public domain) and **Water Survey of Canada** real-time provisional data, Environment and Climate Change Canada, Open Government Licence - Canada. 61 gauges, packed in `site/day28/data/meta.json`.
+

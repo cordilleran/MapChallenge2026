@@ -21,6 +21,7 @@ Code and maps for the [30 Day Map Challenge](https://30daymapchallenge.com/) 202
 | 17 | Light and dark | [Mountain's Shadow](day-17/) |
 | 25 | Is this a map? | [The thinning line](day-25/) |
 | 27 | New tool | [Rivers rising](day-27/) |
+| 28 | Senses: Feeling | [Superior Feeling](day-28/) |
 
 Each day has its own folder (`day-NN/`) with a README on its data, method, limits and how to reproduce it. The shared look (colours, fonts, display projection, north arrow and scale bar) is in `shared/R/`. Large data stays outside the repo. The site is built from `site/`; after editing `site/days.yml`, run `Rscript site/calendar.R`.
 

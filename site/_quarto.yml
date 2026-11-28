@@ -13,6 +13,7 @@ project:
     - day10/
     - day25/      # Day 25: the listening page (built by the sonification workbench's genre-viz/build.sh public)
     - day27/      # Day 27: the built React page (day-27/app, npm run build)
+    - day28/      # Day 28: the touch map (static; data packed by day-28/scripts/09_pack.py)
     - favicon.ico
 shortcodes:
   - dates.lua    # {{< dates >}}: posted and revised line under each day's title, from data/dates.json (page_dates.py)

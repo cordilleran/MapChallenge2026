@@ -1,0 +1,112 @@
+---
+pagetitle: "Day 28 Senses: Feeling: Superior Feeling"
+description: "A touch map of the Lake Superior basin through the 2026 spring breakup: move a finger over the land and the lake and hear the ice, the open water, the snowpack, the rivers and the weather under it."
+image: img/og/day28.png
+format:
+  html:
+    theme: none
+    css: styles.css
+    toc: false
+    title-block-style: none
+    page-layout: custom
+---
+
+::: {.wrap .day}
+
+<nav class="crumb"><a href="index.html">30 Day Map Challenge 2026</a> <span>/</span> Day 28</nav>
+
+<header>
+<p class="kicker">Day 28 · Senses: Feeling · 28 November 2026</p>
+<h1>Superior Feeling</h1>
+<p class="d28-deck">The 2026 breakup, under the finger</p>
+<p class="sub">A map to read by touch and ear. Move a finger, a mouse or the arrow keys over the Lake Superior basin, from 1 March to 4 April 2026, and hear what is under it: the deep-water drone everywhere, open water or ice and how fast it is breaking, the snowpack and the rivers on the land, and the day's wind, snow and rain. The eye is optional. Best with earbuds.</p>
+{{< dates >}}
+</header>
+
+```{=html}
+<style>
+.day header .d28-deck { font: italic 400 19px/1.35 var(--serif); color: var(--ink); margin: 2px 0 10px; max-width: 46ch; }
+.d28-frame { width: 100%; height: 1500px; border: 0; display: block; background: var(--ground); }
+.d28-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; }
+.d28-fold summary { font-size: 14px; }
+.d28-voices td, .d28-voices th { padding: 3px 8px 3px 0; vertical-align: top; text-align: left; }
+</style>
+<p class="d28-links small"><a href="day28/index.html">Open the map on its own page (best on a phone)</a> <a href="day28/index.html?at=-84.8,46.7">Whitefish Bay, the last ice</a> <a href="day28/index.html?day=2026-03-05&amp;at=-91.3,47.0">The Western Arm breaking, 5 March</a> <a href="#what-happened">What happened</a> <a href="#how-it-sounds">How it sounds</a> <a href="#methods">Methods</a></p>
+<iframe class="d28-frame" id="d28-frame" src="day28/index.html" title="Superior Feeling: a touch map of the Lake Superior basin with sound, a day slider from 1 March to 4 April 2026, places, walks and bookmarks" allow="autoplay; clipboard-write" allowfullscreen></iframe>
+<script>
+// The map page reports its height; the frame takes it, so the map and its controls read as one page.
+addEventListener("message", (e) => {
+  const f = document.getElementById("d28-frame");
+  if (f && e.origin === location.origin && e.source === f.contentWindow && e.data && typeof e.data.day28Height === "number") f.style.height = Math.max(700, Math.min(8000, e.data.day28Height)) + "px";
+});
+</script>
+```
+
+```{=html}
+<section id="what-happened" aria-labelledby="wh-h">
+<h2 id="wh-h">What happened, in words</h2>
+<p class="small">The lake lost most of its ice in March, not April. On 1 March 2026 ice covered 56 per cent of Lake Superior. A thaw on 3 and 4 March, then an east-northeast wind on the 5th and rain and wet snow on the 6th and 7th, took it to 30 per cent on the 5th and 14 per cent by the 9th: the steepest loss of the season. The Western Arm went from 61 to 26 per cent on 5 March while Whitefish Bay held near 40.</p>
+<p class="small">The second and last pulse came from 30 March to 4 April, when the lake went from 24 to 10 per cent and Whitefish Bay broke from 33 to 21. A spring storm crossed on 2 April, the day the map opens on: 18 millimetres of water in the west, much of it as snow, and winds near 14 metres a second over the central basin. By then the western lake was almost open, Black Bay was still frozen solid, and the deep eastern basin, which never reached 30 per cent ice all winter, was open and cold.</p>
+<p class="small">On the land the snowpack was still deep: half the basin held more than about 170 millimetres of water as snow on 2 April. Most rivers were falling that day, after a melt pulse in late March. Green-up in the basin comes in May, after the ice has gone.</p>
+</section>
+<details class="formula d28-fold" id="how-it-sounds"><summary>How it sounds</summary>
+<p class="small">No more than four voices sound at once. Each is tagged by how directly it follows the data: R is the reading itself, D is derived from readings, S is a symbol.</p>
+<table class="small d28-voices">
+<thead><tr><th>Under the finger</th><th>Data</th><th>Sound</th><th>Tag</th></tr></thead>
+<tbody>
+<tr><td>Everywhere</td><td>lake depth, ice cover, distance inland</td><td>the deep-water drone on D, darker over deep water, narrowed under ice, fading inland</td><td>D</td></tr>
+<tr><td>Open water</td><td>surface temperature</td><td>low strings, fuller as the water warms</td><td>R</td></tr>
+<tr><td>Ice</td><td>ice concentration, by region</td><td>a bowed-glass tone, one note of D major pentatonic per region, low in the west and high in the east</td><td>R</td></tr>
+<tr><td>Breaking ice</td><td>net loss of ice over three days</td><td>a soft crackle, denser where more is lost</td><td>D</td></tr>
+<tr><td>Drifting ice</td><td>loss beside gain within about 10 km</td><td>the glass tone beating faster, as a slow shear</td><td>D</td></tr>
+<tr><td>Snow on the land</td><td>snow water equivalent</td><td>a held D and A that drops an octave as the pack deepens and breathes as it melts; the snow also muffles the rivers</td><td>R</td></tr>
+<tr><td>Rivers</td><td>distance to a channel, its size, the gauge's flow against the week before</td><td>moving water, brighter as the river rises</td><td>R, D</td></tr>
+<tr><td>The sky</td><td>wind, and the day's gust over its mean wind</td><td>a dark band of air, with swells as often as the day was gusty</td><td>R</td></tr>
+<tr><td>Falling snow, rain</td><td>snowfall and rain that day</td><td>soft low taps on the scale for snow (or two other voices, under Voices and levels), round drops for rain</td><td>R</td></tr>
+</tbody>
+</table>
+<p class="small">Lift your finger and the place's voices fade over about a second and a half; the drone and the sky hold at a floor. Stay still and the place's voices ease back about 3 dB. Under Voices and levels: a level for each voice, the falling-snow and wind voices, and a speaker setting that lowers the noise layers.</p>
+</details>
+<details class="formula d28-fold"><summary>Using it without sight</summary>
+<ul class="small">
+<li>The places list moves the cursor to each lake region and river mouth and plays it; each place says its ice or its river that day. North, West, East and South step the cursor.</li>
+<li>On the map: arrow keys move, Shift for larger steps; plus and minus zoom; Enter reads the place; Space starts or stops the sound; P plays the days; B keeps a bookmark.</li>
+<li>The readout speaks when the cursor rests, with the place, the day, the readings and the voices sounding.</li>
+<li>Play the days runs from the chosen day to 4 April, three seconds a day. Bookmarks keep a place and its day; the tour visits them in order, and a link carries them to another browser.</li>
+</ul>
+</details>
+<details class="formula d28-fold" id="methods"><summary>Methods</summary>
+<ol class="small">
+<li><b>Basin.</b> HydroBASINS level 6: the unit above the St. Marys outlet and every unit upstream, 33 units, 214,651 km² (about 2 % over the published 210,000 km², because the outlet unit runs down the St. Marys). Rivers from HydroRIVERS.</li>
+<li><b>Lake.</b> GLSEA ice concentration and surface temperature, daily, on its 1.4 km grid, as used by the <i>Superior Ice Year</i> sonification. Breaking is the net loss of ice over three days, counted only where it is not matched by a gain nearby; drift is loss beside gain.</li>
+<li><b>Regions.</b> Eleven lake regions, cut by through-water distance from named seeds, with shallow water costing more to cross (so sills and bays hold together). The open-water divides follow the seeds: they are a design choice, not features of the lake floor.</li>
+<li><b>Land and sky.</b> ERA5-Land at 0.1° for snow water, snow cover and air temperature; ERA5 at 0.25° for wind, gusts, rain and snowfall. The local day runs 06 to 06 UTC.</li>
+<li><b>Rivers that day.</b> 61 gauges (35 USGS, 26 Water Survey of Canada, provisional): each river takes its gauge's flow against seven days earlier; an ungauged river borrows the nearest gauged river's change.</li>
+<li><b>Picture.</b> Copernicus GLO-90 heights and NOAA NCEI bathymetry, land exaggerated six times and the lake floor 1.6 times, rendered once in Blender (Cycles, a sun from the north-west) and blended half and half with a multidirectional hillshade. The day's snow and ice are drawn over it from the data; the ice is clipped to the 3-arc-second shoreline.</li>
+<li><b>Sound.</b> Web Audio in the browser, from small binary grids for all 35 days (1.6 MB in all, 0.6 MB to first sound). Each value under the finger is read from seven points about 3 mm across.</li>
+</ol>
+</details>
+<details class="formula d28-fold"><summary>Checks</summary>
+<ul class="small">
+<li>Three lake test points read straight from the grid match what the page samples there, on every build.</li>
+<li>The basin's land draining to the lake: 128,028 km² of HydroRIVERS inflows against a published 127,700 km².</li>
+<li>Scripted drags, bookmarks, play and the mixer pass in Chromium (the engine of Edge and Chrome) and Firefox, at desktop and phone sizes, with no console errors.</li>
+</ul>
+</details>
+<details class="formula d28-fold"><summary>Limitations</summary>
+<ul class="small">
+<li>GLSEA's ice is an analysis of ice charts and satellite data on a 1.4 km grid, not a photograph; small bays near the shore may have no cell.</li>
+<li>ERA5 and ERA5-Land are reanalyses: their snow and wind are modelled, and the 0.25° wind is smooth across the shore. The sky is the same across a cell.</li>
+<li>Canadian gauge data for 2026 are provisional. Gust swells follow the day's ratio of gust to mean wind; their timing within the day is not observed.</li>
+<li>The Long Lac and Ogoki diversions, which send water into the basin from the north, are not drawn yet: their lines have not been traced from a source.</li>
+<li>Green-up is not shown: on these days it has not happened.</li>
+</ul>
+</details>
+<details class="formula d28-fold"><summary>Data, code and licence</summary>
+<p class="small">Ice and surface temperature: NOAA GLERL and CoastWatch Great Lakes Node, GLSEA with U.S. National Ice Center charts (public domain). Weather and snow: ERA5 (Hersbach et al. 2020, <a href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>) and ERA5-Land (Muñoz-Sabater et al. 2021, <a href="https://doi.org/10.5194/essd-13-4349-2021">doi:10.5194/essd-13-4349-2021</a>); contains modified Copernicus Climate Change Service information 2026. Basin and rivers: HydroSHEDS (Lehner and Grill 2013, <a href="https://doi.org/10.1002/hyp.9740">doi:10.1002/hyp.9740</a>), free to use with attribution under the HydroSHEDS terms. Heights: Copernicus DEM GLO-90 (<a href="https://doi.org/10.5270/ESA-c5d3d65">doi:10.5270/ESA-c5d3d65</a>), © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. Bathymetry: NOAA NCEI Great Lakes bathymetry, Lake Superior 3 arc-second grid (public domain). River flow: USGS National Water Information System (public domain) and Water Survey of Canada real-time data, Environment and Climate Change Canada, Open Government Licence - Canada (provisional). Derived by me, not reviewed by any of these agencies. Code and page: MIT; text and pictures CC BY 4.0. Scripts in <code>day-28/</code> of the repository.</p>
+<p class="small">This is Anishinaabe land and water, Gichigami, including Ojibwe nations with treaty rights here: the Robinson-Superior Treaty of 1850, and the treaties of 1836, 1842 and 1854. This acknowledgement is a draft, open to correction.</p>
+<p class="small">I chose the lake, the day, the senses to map and the changes along the way (wind as its own voice, the snowpack as a tone, playing the days, bookmarks). Claude Code (Anthropic; Claude Opus 5.5) built the data pipeline, the sound engine, the page and its tests. Claude Fable 5.2 and Gemini (Neon, through Antigravity) reviewed the design.</p>
+</details>
+```
+
+:::

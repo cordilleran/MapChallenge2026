@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superior Feeling · Day 28 · Senses: Feeling</title>
+<meta name="description" content="A touch map of the Lake Superior basin through the 2026 spring breakup: move a finger over the land and the lake and hear the ice, the water, the snow, the rivers and the weather under it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Superior Feeling</h1>
+    <p class="deck">The 2026 breakup, under the finger</p>
+  </header>
+  <p class="hint" id="hint">Touch or drag across the map to hear what is under your finger. Best with earbuds. Two fingers zoom; a long press keeps a bookmark.</p>
+  <div class="mapwrap">
+    <canvas id="map" tabindex="0" role="application"
+      aria-label="Touch map of the Lake Superior basin. Arrow keys move the cursor, Shift for bigger steps; plus and minus zoom; Enter reads the place; Space starts or stops the sound; P plays the days; B keeps a bookmark. The list of places below the map does the same with a screen reader."
+      aria-describedby="readout"></canvas>
+    <div class="hud" id="hud" aria-hidden="true" hidden></div>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+  </div>
+  <p id="status" class="status">Loading the map data (0.6 MB)…</p>
+  <p id="readout" class="readout" aria-live="polite"></p>
+  <p id="debug" class="debug" hidden></p>
+
+  <div class="controls">
+    <button type="button" id="sound" aria-pressed="false">Start sound</button>
+    <button type="button" id="play" aria-pressed="false">Play the days</button>
+    <label class="railbox"><span>Day</span>
+      <input type="range" id="rail" min="0" max="34" step="1" aria-label="Day, 1 March to 4 April 2026">
+      <output id="daylabel" for="rail"></output></label>
+  </div>
+
+  <section aria-labelledby="places-h">
+    <h2 id="places-h">Places</h2>
+    <p class="small">Each place moves the cursor there and plays it. The lake places show the day's ice and the note that region's ice sings; the river mouths show the river against the week before. Then step the cursor:</p>
+    <div class="steps">
+      <button type="button" data-step="0,-1">North</button><button type="button" data-step="-1,0">West</button>
+      <button type="button" data-step="1,0">East</button><button type="button" data-step="0,1">South</button>
+    </div>
+    <ul id="places" class="places"></ul>
+  </section>
+
+  <section aria-labelledby="walks-h">
+    <h2 id="walks-h">Listen first, or take a walk</h2>
+    <div class="walks">
+      <button type="button" data-walk="first">Listen first (20 s, west to east)</button>
+      <button type="button" data-walk="river">River to the ice (48 s)</button>
+      <button type="button" data-walk="storm">The storm crossing (30 s)</button>
+      <button type="button" data-walk="lastice">The last ice (45 s)</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="bm-h">
+    <h2 id="bm-h">Your bookmarks</h2>
+    <p class="small">Keep a place and its day with a long press on the map, the B key, or the button. The tour glides from one to the next and rests at each. Bookmarks stay in this browser; a link carries them to another.</p>
+    <div class="walks">
+      <button type="button" id="bm-add">Bookmark the cursor</button>
+      <button type="button" id="tour" aria-pressed="false" disabled>Play the tour</button>
+      <button type="button" id="bm-link" disabled>Copy a link to the tour</button>
+      <button type="button" id="bm-clear" disabled>Clear</button>
+    </div>
+    <input type="text" id="bm-url" class="bm-url" readonly hidden aria-label="Link to the tour">
+    <p id="bm-empty" class="small">No bookmarks yet.</p>
+    <ol id="bookmarks" class="bookmarks"></ol>
+  </section>
+
+  <details class="mixer">
+    <summary>Voices and levels</summary>
+    <fieldset class="out"><legend>Listening on</legend>
+      <label><input type="radio" name="out" value="earbuds"> Earbuds or headphones (as designed)</label>
+      <label><input type="radio" name="out" value="speaker"> A speaker (the hiss and rain come down, the drone's upper partials come up)</label>
+    </fieldset>
+    <label>Falling snow <select id="snowfall"></select></label>
+    <label>Wind <select id="windkind"></select></label>
+    <div id="levels" class="levels"></div>
+    <button type="button" id="mix-reset">Reset the levels</button>
+    <label><input type="checkbox" id="hudtoggle" checked> Show the dashboard on the map</label>
+    <label><input type="checkbox" id="hover"> Hover sounds with a mouse (no click)</label>
+    <p class="small">Add <code>?debug</code> to the address to see the voice count and the latency.</p>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
