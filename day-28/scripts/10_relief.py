@@ -57,9 +57,21 @@ lake_grid = rasterio.features.rasterize([(lake_poly, 1)], out_shape=(H, WIDTH), 
 from scipy import ndimage  # noqa: E402
 lake_m = (np.isfinite(bathy) & (bathy < 0)) | (lake_grid & ~np.isfinite(bathy))
 lake_m = ndimage.binary_opening(lake_m, iterations=1)
+# Superior only: the bathymetry grid also reaches into Lake Michigan and the North Channel of Lake Huron
+lab, _ = ndimage.label(lake_m)
+keep = np.unique(lab[lake_grid & lake_m]); keep = keep[keep > 0]
+lake_m = np.isin(lab, keep)
+# and the lake ends at its outlet: the St. Marys below the Soo locks (east of 84.36 W, south of 46.50 N) is river
+yy, xx = np.mgrid[0:H, 0:WIDTH]
+below_outlet = (W + (xx + 0.5) * (E - W) / WIDTH > -84.36) & (N - (yy + 0.5) * (N - S) / H < 46.50)
+lake_m &= ~below_outlet
+# other water (Michigan-Huron sits about 7 m below Superior; the rest of the bathymetry grid): one flat ghost tone, no relief
+south = (N - (np.arange(H)[:, None] + 0.5) * (N - S) / H) < 46.6          # Michigan-Huron only: the far north has low land too
+other_m = ~lake_m & ((np.isfinite(bathy) & (bathy < 0)) | ((np.nan_to_num(land, nan=0) < -3) & south))
+other_m = ndimage.binary_opening(other_m, iterations=1)
 basin_m = rasterio.features.rasterize([(basin, 1)], out_shape=(H, WIDTH), transform=tr, fill=0, dtype="uint8").astype(bool)
 elev = np.where(lake_m, np.where(np.isfinite(bathy), np.minimum(bathy, -1), -5), np.nan_to_num(np.maximum(land, 0.5), nan=0.5))
-# other lakes and the land beyond the data: keep as low land
+elev = np.where(other_m, 0.5, elev)
 
 # multidirectional hillshade on metres (pixel size in metres at 48.2 N)
 px = (E - W) / WIDTH * 111_320 * COS
@@ -84,12 +96,15 @@ rgb_lake = pal.shade_mix(rgb, shade, "C")
 rgb = np.where(lake_m[..., None], rgb_lake, rgb_land)
 ghost = pal.hex_rgb("#d9dcdd")
 rgb = np.where((~basin_m & ~lake_m)[..., None], 0.55 * rgb + 0.45 * ghost, rgb)
+water_ghost = pal.hex_rgb("#cbd1d4")                         # other lakes: a flat ghost, a shade darker than ghost land (no new hue)
+rgb = np.where(other_m[..., None], water_ghost, rgb)
 # for the Blender render (12_relief_blender.py, S3): the exaggerated heights and the unshaded colours, same grid
 import os  # noqa: E402
 if os.environ.get("DAY28_EXPORT"):
     alb_land = np.clip(0.3 * pal.colours(elev, "C") + 0.7 * slate, 0, 1)
     alb = np.where(lake_m[..., None], pal.colours(elev, "C"), alb_land)
     alb = np.where((~basin_m & ~lake_m)[..., None], 0.55 * alb + 0.45 * ghost, alb)
+    alb = np.where(other_m[..., None], water_ghost, alb)
     np.savez_compressed(os.environ["DAY28_EXPORT"], z=z.astype("float32"), albedo=(alb * 255).astype("u1"), lake=lake_m, basin=basin_m,
                         px=px, py=py, flat_rel=np.float32(flat))
     Image.fromarray((np.clip(alb, 0, 1) * 255).astype("u1")).save(os.environ["DAY28_EXPORT"].replace(".npz", "_albedo.png"))

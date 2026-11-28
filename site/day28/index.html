@@ -19,12 +19,14 @@
       aria-label="Touch map of the Lake Superior basin. Arrow keys move the cursor, Shift for bigger steps; plus and minus zoom; Enter reads the place; Space starts or stops the sound; P plays the days; B keeps a bookmark. The list of places below the map does the same with a screen reader."
       aria-describedby="readout"></canvas>
     <div class="hud" id="hud" aria-hidden="true" hidden></div>
-    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="fs" class="fsbtn" aria-pressed="false" aria-label="Full screen" title="Full screen">⤢</button></div>
   </div>
   <p id="status" class="status">Loading the map data (0.6 MB)…</p>
   <p id="readout" class="readout" aria-live="polite"></p>
   <p id="debug" class="debug" hidden></p>
 
+  <div id="panel" class="panel">
+  <button type="button" id="panel-toggle" class="panel-toggle" aria-expanded="true" aria-controls="panel">Controls</button>
   <div class="controls">
     <button type="button" id="sound" aria-pressed="false">Start sound</button>
     <button type="button" id="play" aria-pressed="false">Play the days</button>
@@ -35,12 +37,17 @@
 
   <details class="fold" id="places-fold">
     <summary>Places</summary>
-    <p class="small">Each place moves the cursor there and plays it. The lake places show the day's ice and the note that region's ice sings; the river mouths show the river against the week before. Then step the cursor:</p>
+    <p class="small">Each place moves the cursor there and plays it. Each lake place shows the day's ice and the note its ice sings; each river mouth shows its flow over the five weeks, with the day marked. Hover or focus a place to see it on the map. Then step the cursor:</p>
     <div class="steps">
       <button type="button" data-step="0,-1">North</button><button type="button" data-step="-1,0">West</button>
       <button type="button" data-step="1,0">East</button><button type="button" data-step="0,1">South</button>
     </div>
-    <ul id="places" class="places"></ul>
+    <div id="places">
+      <h3 class="ph">Lake regions, west to east: low notes to high</h3>
+      <ul id="places-lake" class="places"></ul>
+      <h3 class="ph">River mouths, west to east</h3>
+      <ul id="places-river" class="places"></ul>
+    </div>
   </details>
 
   <section aria-labelledby="walks-h">
@@ -81,6 +88,7 @@
     <label><input type="checkbox" id="hover"> Hover sounds with a mouse (no click)</label>
     <p class="small">Add <code>?debug</code> to the address to see the voice count and the latency.</p>
   </details>
+  </div>
 </main>
 <script type="module" src="app.js"></script>
 </body>

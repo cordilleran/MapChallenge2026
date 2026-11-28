@@ -1,7 +1,7 @@
 """Day 28 UI test: drives the page in Chromium (the Edge engine) and Firefox with Playwright.
 
 Checks: no console errors; a touch drag across the lake leaves the HUD filled and the wake drawn; the long press keeps
-a bookmark; play advances the day; the mixer builds six levels. Writes screenshots (desktop and phone) to OUT.
+a bookmark; play advances the day; the mixer builds six levels; full screen fills the window and comes back. Writes screenshots (desktop and phone) to OUT.
 
 Usage: python ui_test.py <base url, e.g. http://127.0.0.1:8899/day28/> <out dir> [chromium|firefox ...]
 Browsers come from ~/.cache/ms-playwright (CHROME, FIREFOX below).
@@ -63,6 +63,12 @@ def run(p, name):
         page.locator("#play").click()
         page.locator(".mixer summary").click()
         r["levels"] = page.locator(".lv").count()
+        # full screen: the map fills the window, the panel is there, and the button brings the page back
+        page.locator("#fs").click(); page.wait_for_timeout(500)
+        mb = page.locator("#map").bounding_box(); vw, vh = page.evaluate("[innerWidth, innerHeight]")   # real full screen can resize the window
+        r["fullscreen"] = [round(mb["width"]) == vw and round(mb["height"]) == vh, page.locator("#panel-toggle").is_visible()]
+        page.locator("#fs").click(); page.wait_for_timeout(300)
+        r["fullscreen"].append(not page.evaluate("document.body.classList.contains('fs')"))
         page.screenshot(path=str(OUT / f"{name}_{label}_full.png"), full_page=True)
         r["errors"] = errs
         res[label] = r

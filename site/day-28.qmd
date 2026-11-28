@@ -70,6 +70,7 @@ addEventListener("message", (e) => {
 <details class="formula d28-fold"><summary>Using it without sight</summary>
 <ul class="small">
 <li>The places list moves the cursor to each lake region and river mouth and plays it; each place says its ice or its river that day. North, West, East and South step the cursor.</li>
+<li>The full-screen button beside the zoom buttons gives the map the whole screen, with the controls in a panel that folds away; Esc leaves.</li>
 <li>On the map: arrow keys move, Shift for larger steps; plus and minus zoom; Enter reads the place; Space starts or stops the sound; P plays the days; B keeps a bookmark.</li>
 <li>The readout speaks when the cursor rests, with the place, the day, the readings and the voices sounding.</li>
 <li>Play the days runs from the chosen day to 4 April, three seconds a day. Bookmarks keep a place and its day; the tour visits them in order, and a link carries them to another browser.</li>
@@ -82,7 +83,7 @@ addEventListener("message", (e) => {
 <li><b>Regions.</b> Eleven lake regions, cut by through-water distance from named seeds, with shallow water costing more to cross (so sills and bays hold together). Where open water separates two regions, the line between them is a design choice.</li>
 <li><b>Land and sky.</b> ERA5-Land at 0.1° for snow water and snow cover; ERA5 at 0.25° for wind, gusts, rain and snowfall. The local day runs 06 to 06 UTC.</li>
 <li><b>Rivers that day.</b> 61 gauges (35 USGS, 26 Water Survey of Canada, provisional): each river takes its gauge's flow against seven days earlier; an ungauged river borrows the nearest gauged river's change.</li>
-<li><b>Picture.</b> Copernicus GLO-90 heights and NOAA NCEI bathymetry, land exaggerated six times and the lake floor 1.6 times, rendered once in Blender (Cycles, a sun from the north-west) and blended half and half with a multidirectional hillshade. The day's snow and ice are drawn over it from the data; the ice is clipped to the 3-arc-second shoreline.</li>
+<li><b>Picture.</b> Copernicus GLO-90 heights and NOAA NCEI bathymetry, land exaggerated six times and the lake floor 1.6 times, rendered once in Blender (Cycles, a sun from the north-west) and blended half and half with a multidirectional hillshade. Only Superior is coloured as lake; Lake Michigan and Lake Huron are a flat grey. The frame is equirectangular, so north is up everywhere and the scale bar is true north-south and along 48° N. The day's snow and ice are drawn over it from the data; the ice is clipped to the 3-arc-second shoreline.</li>
 <li><b>Sound.</b> Web Audio in the browser, from small binary grids for all 35 days (1.6 MB in all, 0.6 MB to first sound). The lake values under the finger are averaged over seven points about 3 mm across; the land, river and sky values are read at the centre.</li>
 </ol>
 </details>

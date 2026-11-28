@@ -1,6 +1,6 @@
 // Day 28 · Superior Feeling: data, drawing, touch, keyboard, readout, HUD, places, walks, days, mixer, bookmarks.
 "use strict";
-import { Engine, VOICES, SNOWFALL, WINDS, noteName, regionNote } from "./engine.js";
+import { Engine, VOICES, SNOWFALL, WINDS, REGION_ORDER, noteName, regionNote } from "./engine.js";
 
 const qs = new URLSearchParams(location.search);
 const DEBUG = qs.has("debug");
@@ -186,7 +186,12 @@ function hud(s) {
 const cv = $("map"), cx2 = cv.getContext("2d");
 let layer = document.createElement("canvas"), layerPrev = null, fadeT0 = 0;
 const FADE_MS = reduceMotion ? 0 : 700;
-const canvasScale = () => cv.clientWidth / P.w;
+// contain: the whole map in any frame shape; in full screen on a wide screen, beside the open panel
+// (on a phone, above the open panel)
+const panelOpen = () => document.body.classList.contains("fs") && !document.body.classList.contains("panel-closed");
+const insetR = () => panelOpen() && innerWidth > 700 ? $("panel").offsetWidth + 70 : 0;
+const insetB = () => panelOpen() && innerWidth <= 700 ? $("panel").offsetHeight : 0;
+const canvasScale = () => Math.min((cv.clientWidth - insetR()) / P.w, (cv.clientHeight - insetB()) / P.h);
 
 function drawLayer(fade = false) {
   if (fade && FADE_MS && layer.width) { layerPrev = layer; layer = document.createElement("canvas"); fadeT0 = performance.now(); }
@@ -221,6 +226,7 @@ function drawLayer(fade = false) {
   const [ix0, iy0] = px(m.lon0 - m.dlon / 2, m.lat0 + (m.ny - 0.5) * m.dlat), [ix1, iy1] = px(m.lon0 + (m.nx - 0.5) * m.dlon, m.lat0 - m.dlat / 2);
   // clipped to the fine shoreline (the NCEI 3" lake of the relief), not the 1.4 km GLSEA outline
   const iv = S.iceCanvas || (S.iceCanvas = document.createElement("canvas")); iv.width = P.w; iv.height = P.h;   // width reset clears it
+  S.lakeRect = [ix0, iy0, ix1 - ix0, iy1 - iy0];
   const ivg = iv.getContext("2d"); ivg.imageSmoothingEnabled = true; ivg.drawImage(ic, ix0, iy0, ix1 - ix0, iy1 - iy0);
   ivg.globalCompositeOperation = "destination-in"; ivg.drawImage(S.lakeMask, 0, 0, P.w, P.h);
   g.drawImage(iv, 0, 0);
@@ -258,8 +264,14 @@ function draw() {
   const zw = (0.8 + 0.12 * Math.min(S.view.k, 6)) * dpr / k;      // line widths in screen pixels, a touch heavier when zoomed in
   S.rivers.forEach(([, , c], n) => { const [col, w] = S.riverStyle[n]; cx2.strokeStyle = col; cx2.lineWidth = w * zw;
     cx2.beginPath(); for (let q = 0; q < c.length; q += 2) { const [x, y] = px(c[q], c[q + 1]); q ? cx2.lineTo(x, y) : cx2.moveTo(x, y); } cx2.stroke(); });
+  // the place under a hovered or focused place button: its lake region shaded, or its river system drawn dark
+  if (S.hl && S.hl.kind === "lake" && S.lakeRect) cx2.drawImage(regionMask(S.hl.ref), 0, 0);
+  if (S.hl && S.hl.kind === "river") S.rivers.forEach(([sys, , c], n) => { if (sys !== S.hl.ref) return;
+    cx2.strokeStyle = "#16222a"; cx2.lineWidth = (S.riverStyle[n][1] * 1.6 + 1.2) * zw;
+    cx2.beginPath(); for (let q = 0; q < c.length; q += 2) { const [x, y] = px(c[q], c[q + 1]); q ? cx2.lineTo(x, y) : cx2.moveTo(x, y); } cx2.stroke(); });
   // bookmarks: small open diamonds
   cx2.setTransform(1, 0, 0, 1, 0, 0);
+  drawScale(dpr, k);
   for (const b of S.bookmarks) {
     const [x, y] = px(b.lon, b.lat), bx = x * k + S.view.x * dpr, by = y * k + S.view.y * dpr, r = 5 * dpr;
     cx2.strokeStyle = "#16222a"; cx2.lineWidth = 1.5 * dpr; cx2.fillStyle = "rgba(238,243,246,0.9)";
@@ -280,6 +292,40 @@ function draw() {
     if (lift) { cx2.strokeStyle = "rgba(22,34,42,0.5)"; cx2.beginPath(); cx2.moveTo(sx, sy + 9 * dpr); cx2.lineTo(sx, sy + lift - 6 * dpr); cx2.stroke(); }
   }
   return busy;
+}
+// a scale bar and a north arrow, bottom left. The frame is equirectangular: meridians are vertical (north is up everywhere),
+// and distance is true north-south and along 48.2 N, where the map's x scale was set (relief.json "cos")
+function drawScale(dpr, k) {
+  const u = dpr * Math.max(0.75, Math.min(1, cv.clientWidth / 900));   // smaller on a small map
+  const [, ya] = px(-88, 47), [, yb] = px(-88, 48), devPerDeg = Math.abs(yb - ya) * k, kmPerDev = 110.54 / devPerDeg;
+  const nice = [5, 10, 20, 25, 50, 100, 150, 200, 300];
+  let km = nice[0]; for (const v of nice) if (v / kmPerDev <= 110 * u) km = v;
+  const len = km / kmPerDev, x0 = 12 * u, y0 = cv.height - insetB() * dpr - 24 * u;   // above the phone panel in full screen
+  const font = (sz) => `${sz * u}px ${S.mono || (S.mono = getComputedStyle(document.body).getPropertyValue("--mono").trim() || "monospace")}`;
+  cx2.fillStyle = "rgba(238,243,246,0.82)"; cx2.fillRect(x0 - 6 * u, y0 - 52 * u, Math.max(len, 78 * u) + 12 * u, 70 * u);
+  cx2.fillStyle = "#16222a"; cx2.fillRect(x0, y0, len / 2, 4 * u); cx2.strokeStyle = "#16222a"; cx2.lineWidth = u; cx2.strokeRect(x0, y0, len, 4 * u);
+  cx2.textAlign = "left"; cx2.textBaseline = "alphabetic";
+  cx2.font = font(11); cx2.fillText(`${km} km`, x0 + 26 * u, y0 - 6 * u);
+  cx2.fillStyle = "#4c5a61"; cx2.font = font(9.5); cx2.fillText("true at 48° N", x0, y0 + 14 * u);
+  // north arrow: meridians are vertical in this frame, so north is straight up everywhere
+  const ax = x0 + 8 * u, ay = y0 - 8 * u, h = 34 * u, w = 5 * u;
+  cx2.fillStyle = "#16222a"; cx2.beginPath(); cx2.moveTo(ax, ay - h); cx2.lineTo(ax + w, ay); cx2.lineTo(ax, ay - 6 * u); cx2.closePath(); cx2.fill();
+  cx2.fillStyle = "#eef3f6"; cx2.strokeStyle = "#16222a"; cx2.beginPath(); cx2.moveTo(ax, ay - h); cx2.lineTo(ax - w, ay); cx2.lineTo(ax, ay - 6 * u); cx2.closePath(); cx2.fill(); cx2.stroke();
+  cx2.fillStyle = "#16222a"; cx2.font = font(11); cx2.fillText("N", ax + 8 * u, ay - h + 10 * u);
+}
+// one lake region as a soft dark veil on the lake grid (for the place highlight)
+const regionMasks = new Map();
+function regionMask(r) {
+  if (regionMasks.has(r)) return regionMasks.get(r);
+  const m = S.meta.lake, n = m.ny * m.nx, c = document.createElement("canvas"); c.width = m.nx; c.height = m.ny;
+  const g = c.getContext("2d"), im = g.createImageData(m.nx, m.ny);
+  for (let i = 0; i < m.ny; i++) for (let j = 0; j < m.nx; j++) if (S.lakeStatic[n + i * m.nx + j] === r + 1) {
+    const k = (m.ny - 1 - i) * m.nx + j; im.data[4 * k] = 22; im.data[4 * k + 1] = 34; im.data[4 * k + 2] = 42; im.data[4 * k + 3] = 80; }
+  g.putImageData(im, 0, 0);
+  // at the picture's size, clipped to the fine shoreline like the ice; only the last two are kept (each is the size of the picture)
+  const big = document.createElement("canvas"); big.width = P.w; big.height = P.h; const bg = big.getContext("2d");
+  bg.imageSmoothingEnabled = true; bg.drawImage(c, ...S.lakeRect); bg.globalCompositeOperation = "destination-in"; bg.drawImage(S.lakeMask, 0, 0, P.w, P.h);
+  regionMasks.set(r, big); if (regionMasks.size > 2) regionMasks.delete(regionMasks.keys().next().value); return big;
 }
 function addWake() {
   if (!S.cursor) return;
@@ -316,7 +362,7 @@ setInterval(() => {   // rest: after about four seconds still, local seats ease 
 
 // ---------- view: fit, zoom, pan
 function fit() {
-  const W = cv.clientWidth, H = cv.clientHeight, s = canvasScale();
+  const W = cv.clientWidth - insetR(), H = cv.clientHeight - insetB(), s = canvasScale();
   S.view.k = 1; S.view.x = (W - P.w * s) / 2; S.view.y = (H - P.h * s) / 2;
 }
 function zoomAt(f, sx, sy) {
@@ -512,30 +558,49 @@ function onRiver(m) {
   return best || [m.lon, m.lat];
 }
 function buildPlaces() {
-  const ul = $("places"); ul.textContent = "";
-  const add = (name, lon, lat, kind, ref) => { const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button"; b.className = `place ${kind}`;
-    b.innerHTML = `<span class="pn"></span><span class="pv"></span><span class="pbar" aria-hidden="true"><i></i></span>`;
-    b.querySelector(".pn").textContent = name; b.dataset.kind = kind; b.dataset.ref = ref; b.dataset.name = name;
+  const lakeUl = $("places-lake"), riverUl = $("places-river"); lakeUl.textContent = ""; riverUl.textContent = "";
+  const add = (ul, name, lon, lat, kind, ref, inner) => { const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button"; b.className = `place ${kind}`;
+    b.innerHTML = inner; b.querySelector(".pn").textContent = name; b.dataset.kind = kind; b.dataset.ref = ref; b.dataset.name = name;
     b.addEventListener("click", async () => { stopAll(); if (!eng.on) await startSound(); S.pointerTime = 0; touchAt(lon, lat, "key"); });
+    const on = () => { S.hl = { kind, ref }; kick(); }, off = () => { if (S.hl && S.hl.ref === ref && S.hl.kind === kind) { S.hl = null; kick(); } };
+    b.addEventListener("pointerenter", on); b.addEventListener("focus", on); b.addEventListener("pointerleave", off); b.addEventListener("blur", off);
     li.append(b); ul.append(li); };
-  S.places.regions.forEach((r) => add(r.name, r.lon, r.lat, "lake", S.meta.regions.indexOf(r.name)));
-  S.places.mouths.forEach((m) => { const [lo, la] = onRiver(m); add(`${RIVER_NAMES[m.system] || "River"} River mouth`, lo, la, "river", m.system); });
+  // lake regions in the order of their notes, which runs west to east
+  [...S.places.regions].sort((a, b) => REGION_ORDER.indexOf(a.name) - REGION_ORDER.indexOf(b.name)).forEach((r) =>
+    add(lakeUl, r.name, r.lon, r.lat, "lake", S.meta.regions.indexOf(r.name),
+      `<span class="sw" aria-hidden="true"><i></i></span><span class="pt"><span class="pn"></span><span class="pv"></span></span><span class="nt" aria-hidden="true"></span>`));
+  // river mouths west to east, each with its gauge's flow over the 35 days as a small line, the day marked
+  S.places.mouths.map((m) => [m, onRiver(m)]).sort((a, b) => a[1][0] - b[1][0]).forEach(([m, [lo, la]]) =>
+    add(riverUl, `${RIVER_NAMES[m.system] || "River"} River mouth`, lo, la, "river", m.system,
+      `<span class="pt"><span class="pn"></span><span class="pv"></span></span>${spark(m.system)}`));
   updatePlaces();
+}
+function spark(system) {
+  const rs = S.meta.river.systems, g = rs.gauged[String(system)] || rs.gauged[String(rs.borrow[String(system)])];
+  if (!g) return `<svg class="spk" aria-hidden="true" viewBox="0 0 70 22"></svg>`;
+  const q = g.q, v = q.filter((x) => x != null), lo = Math.min(...v), hi = Math.max(...v), n = q.length;
+  const pts = q.map((x, i) => x == null ? null : `${(2 + 66 * i / (n - 1)).toFixed(1)},${(19 - 16 * (x - lo) / (hi - lo || 1)).toFixed(1)}`).filter(Boolean).join(" ");
+  return `<svg class="spk" aria-hidden="true" viewBox="0 0 70 22" data-lo="${lo}" data-hi="${hi}" data-n="${n}"><polyline points="${pts}"/><circle r="2.4"/></svg>`;
 }
 function updatePlaces() {
   const ice = regionIce(S.day);
   const hid = (t) => `<span aria-hidden="true">${t}</span>`, sr = (t) => `<span class="sr">${t}</span>`;
   document.querySelectorAll("#places .place").forEach((b) => {
-    const pv = b.querySelector(".pv"), bar = b.querySelector(".pbar i");
+    const pv = b.querySelector(".pv");
     if (b.dataset.kind === "lake") {
-      const v = ice ? ice[+b.dataset.ref] : 0;
-      const nn = noteName(regionNote(b.dataset.name));
-      pv.innerHTML = `${v < 3 ? "open" : `ice ${fmt(v)} %`} · ${hid("♪ " + nn)}${sr("note " + spoken(nn))}`;
-      bar.style.width = `${Math.round(v)}%`;
+      const v = ice ? ice[+b.dataset.ref] : 0, nn = noteName(regionNote(b.dataset.name));
+      pv.innerHTML = `${v < 3 ? "open" : `ice ${fmt(v)} %`}${sr(", note " + spoken(nn))}`;
+      b.querySelector(".sw i").style.height = `${Math.round(v)}%`;
+      b.querySelector(".nt").textContent = `♪ ${nn}`;
+      b.classList.toggle("iced", v >= 3);
     } else {
       const f = riverFlow(+b.dataset.ref), c = f && f.change != null ? f.change : 0;
       pv.innerHTML = !f ? "no gauge" : f.change == null ? "gauged" : c >= 0.08 ? `${hid("↑")}${sr("rising")} ${fmt(c * 100)} %` : c <= -0.08 ? `${hid("↓")}${sr("falling")} ${fmt(-c * 100)} %` : "steady";
-      bar.style.width = `${Math.round(Math.min(100, 50 + 50 * Math.max(-1, Math.min(1, c))))}%`;
+      const svg = b.querySelector(".spk"), dot = svg && svg.querySelector("circle");
+      if (dot && f) { const lo = +svg.dataset.lo, hi = +svg.dataset.hi, n = +svg.dataset.n;
+        dot.setAttribute("cx", (2 + 66 * S.day / (n - 1)).toFixed(1)); dot.setAttribute("cy", (19 - 16 * (f.q - lo) / (hi - lo || 1)).toFixed(1)); dot.style.display = ""; }
+      else if (dot) dot.style.display = "none";
+      b.dataset.trend = !f || f.change == null ? "" : c >= 0.08 ? "up" : c <= -0.08 ? "down" : "";
     }
   });
 }
@@ -676,6 +741,24 @@ $("bm-link").addEventListener("click", async () => {
 });
 document.querySelectorAll("[data-walk]").forEach((b) => b.addEventListener("click", () => walk(b.dataset.walk)));
 document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { const [dx, dy] = b.dataset.step.split(",").map(Number); stepBtn(dx, dy); }));
+// ---------- full screen: the map fills the screen, the controls fold into a panel (Esc or the button leaves)
+const fsBtn = $("fs");
+function setFs(on) {
+  document.body.classList.toggle("fs", on);
+  document.body.classList.toggle("panel-closed", on && matchMedia("(max-width: 700px)").matches);   // a phone starts with the panel folded
+  $("panel-toggle").setAttribute("aria-expanded", String(!document.body.classList.contains("panel-closed")));
+  fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Leave full screen" : "Full screen"); fsBtn.title = fsBtn.getAttribute("aria-label");
+  fsBtn.textContent = on ? "⤡" : "⤢";
+  requestAnimationFrame(() => { if (P.w) { fit(); wake.length = 0; kick(); } });
+}
+fsBtn.addEventListener("click", async () => {
+  const on = !document.body.classList.contains("fs");
+  if (on) { try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch { /* not allowed here: the page still fills the window */ } setFs(true); }
+  else { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); setFs(false); }
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("fs")) setFs(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("fs") && !document.fullscreenElement) setFs(false); });
+$("panel-toggle").addEventListener("click", () => { const closed = document.body.classList.toggle("panel-closed"); $("panel-toggle").setAttribute("aria-expanded", String(!closed)); requestAnimationFrame(() => { fit(); kick(); }); });
 $("zin").addEventListener("click", () => { const c = S.cursor ? toScreen(...S.cursor) : [cv.clientWidth / 2, cv.clientHeight / 2]; zoomAt(1.6, ...c); });
 $("zout").addEventListener("click", () => { const c = S.cursor ? toScreen(...S.cursor) : [cv.clientWidth / 2, cv.clientHeight / 2]; zoomAt(1 / 1.6, ...c); });
 $("hudtoggle").addEventListener("change", (e) => { document.body.classList.toggle("nohud", !e.target.checked); store.set("hud", e.target.checked); });
@@ -686,6 +769,6 @@ if (DEBUG) $("debug").hidden = false;
 // in the Day 28 wrapper page's frame: report the page height so the frame fits it
 if (window.parent !== window) {
   document.body.classList.add("framed");   // the wrapper page carries the title
-  const report = () => window.parent.postMessage({ day28Height: Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY) }, location.origin);   // the content, not the frame: documentElement.scrollHeight never shrinks below the frame, so a closed fold left a gap
+  const report = () => document.body.classList.contains("fs") || window.parent.postMessage({ day28Height: Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY) }, location.origin);   // the content, not the frame: documentElement.scrollHeight never shrinks below the frame, so a closed fold left a gap
   new ResizeObserver(report).observe(document.querySelector("main")); addEventListener("load", report);
 }

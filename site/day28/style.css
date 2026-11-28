@@ -7,7 +7,7 @@ html, body { margin: 0; background: var(--ground); color: var(--ink); font: 400 
 main { max-width: 1200px; margin: 0 auto; padding: 8px 12px 28px; }
 h2 { font: 400 20px/1.3 var(--serif); margin: 18px 0 6px; }
 .hint, .small, .status, .debug { font-size: 15px; color: var(--muted); margin: 4px 0; }
-.mapwrap { position: relative; width: 100%; aspect-ratio: 2400 / 1818; max-height: 78vh; border: 1px solid var(--line); background: #d9dcdd; }
+.mapwrap { position: relative; width: min(100%, calc(78vh * 2400 / 1818)); margin-inline: auto; aspect-ratio: 2400 / 1818; max-height: 78vh; border: 1px solid var(--line); background: #d9dcdd; }
 #map { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 #map:focus-visible { outline: 3px solid #16222a; outline-offset: 2px; }
 .top h1 { font: 400 34px/1.1 var(--serif); margin: 6px 0 0; letter-spacing: 0.01em; }
@@ -41,14 +41,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .railbox input { flex: 1; min-height: 44px; }
 .railbox output { min-width: 15ch; }
 .walks, .steps { display: flex; flex-wrap: wrap; gap: 8px; }
-.places { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
-.place { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 5px; gap: 2px 8px; padding: 7px 10px 6px; }
+.ph { font: 400 14px/1.3 var(--serif); color: var(--muted); margin: 14px 0 4px; }
+.places { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.place { width: 100%; text-align: left; display: grid; align-items: center; gap: 0 10px; padding: 6px 10px; }
+.place.lake { grid-template-columns: 20px 1fr auto; }
+.place.river { grid-template-columns: 1fr 70px; }
+.place .pt { display: flex; flex-direction: column; min-width: 0; }
 .place .pn { font: 400 16px/1.2 var(--serif); }
-.place .pv { font: 400 13px/1.4 var(--mono); color: var(--muted); }
-.place .pbar { grid-column: 1 / -1; background: #dfe4e6; height: 5px; }
-.place .pbar i { display: block; height: 100%; width: 0; background: #5d6b72; transition: width 0.6s; }
-.place.lake .pbar i { background: var(--ink); }
-.place.river { border-style: dashed; }
+.place .pv { font: 400 12.5px/1.4 var(--mono); color: var(--muted); }
+/* the swatch: open water below, the region's ice as a white fill from the bottom, by its share */
+.place .sw { position: relative; width: 20px; height: 30px; background: #6f8e9b; border: 1px solid #4f6974; border-radius: 2px; overflow: hidden; }
+.place .sw i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #eef3f6; transition: height 0.6s; }
+/* the note the region's ice sings, as a small tuning tag; dimmed when the region is open (its ice voice is silent) */
+.place .nt { font: 400 12px/1 var(--mono); border: 1px solid var(--line); border-radius: 9px; padding: 4px 7px; color: var(--muted); white-space: nowrap; }
+.place.iced .nt { color: var(--ink); border-color: #6b777d; }
+.place .spk { width: 70px; height: 22px; overflow: visible; }
+.place .spk polyline { fill: none; stroke: #7d8a90; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.place[data-trend="up"] .spk polyline, .place[data-trend="down"] .spk polyline { stroke: var(--ink); }
+.place .spk circle { fill: var(--ink); }
+.place:hover, .place:focus-visible { background: #f6f8f9; border-color: var(--ink); }
 .bookmarks { margin: 8px 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
 .bookmarks li { display: flex; gap: 6px; }
 .bookmarks .bm-go { flex: 1; text-align: left; }
@@ -64,6 +75,24 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .lv input { min-height: 40px; }
 .lv output { font: 400 13px var(--mono); color: var(--muted); }
 .debug { font-family: var(--mono); }
-@media (max-width: 700px) { html, body { font-size: 16px; } .mapwrap { max-height: 62vh; } .top h1 { font-size: 28px; } .mapwrap { margin-bottom: 104px; } .hud { top: calc(100% + 4px); left: -1px; right: -1px; max-width: none; min-height: 96px; font-size: 12px; } .hud[hidden] { display: block; visibility: hidden; } .hud .hplace { font-size: 14px; } .lv { grid-template-columns: 1fr 6ch; } .lv label { grid-column: 1 / -1; } }
+@media (max-width: 700px) { html, body { font-size: 16px; } .mapwrap { max-height: 62vh; width: min(100%, calc(62vh * 2400 / 1818)); } .top h1 { font-size: 28px; } .mapwrap { margin-bottom: 104px; } .hud { top: calc(100% + 4px); left: -1px; right: -1px; max-width: none; min-height: 96px; font-size: 12px; } .hud[hidden] { display: block; visibility: hidden; } .hud .hplace { font-size: 14px; } .lv { grid-template-columns: 1fr 6ch; } .lv label { grid-column: 1 / -1; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .framed .top { display: none; }
+
+/* full screen (the map fills the screen; the controls fold into a panel) */
+.panel-toggle { display: none; }
+.fs { overflow: hidden; }
+.fs .top, .fs #hint, .fs #status { display: none; }
+.fs .mapwrap { position: fixed; inset: 0; width: auto; height: auto; max-height: none; aspect-ratio: auto; border: 0; margin: 0; z-index: 5; }
+.fs .panel { position: fixed; z-index: 6; top: 10px; right: 60px; width: min(380px, calc(100vw - 80px)); max-height: calc(100vh - 20px); overflow: auto;
+  background: rgba(238,241,242,0.96); border: 1px solid var(--line); border-radius: 3px; padding: 0 12px 12px; box-shadow: 0 2px 8px rgba(22,34,42,0.15); }
+.fs .panel-toggle { display: block; position: sticky; top: 0; z-index: 1; width: calc(100% + 24px); margin: 0 -12px 6px; min-height: 40px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: #e4e9eb; font: 400 15px/1 var(--mono); }
+.fs .panel-toggle::after { content: " ▾"; } .fs.panel-closed .panel-toggle::after { content: " ▸"; }
+.fs.panel-closed .panel { width: auto; padding-bottom: 0; } .fs.panel-closed .panel-toggle { margin-bottom: 0; width: auto; padding: 0 14px; }
+.fs.panel-closed .panel > :not(.panel-toggle) { display: none; }
+.fs .controls { flex-wrap: wrap; } .fs .places { grid-template-columns: 1fr; }
+@media (max-width: 700px) {
+  .fs .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55vh; border-radius: 0; }
+  .fs.panel-closed .panel { left: auto; right: 8px; bottom: 8px; border-radius: 3px; }
+  .fs .mapwrap { margin-bottom: 0; } .fs .hud { top: 8px; left: 8px; right: auto; max-width: calc(100% - 64px); min-height: 0; }
+}
