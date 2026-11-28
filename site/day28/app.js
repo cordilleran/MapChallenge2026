@@ -293,6 +293,8 @@ const eng = new Engine({ snowfall: qs.get("snowfall") || settings.snowfall, wind
 let lastSample = null, readTimer = 0;
 function touchAt(lon, lat, from = "pointer") {
   S.cursor = [lon, lat]; S.restSince = performance.now(); S.lifted = false;
+  // the place the cursor last rested on (0.4 s): the bookmark button uses it, so a hovering mouse that leaves the map for the button does not bookmark the edge
+  clearTimeout(S.restT); S.restT = setTimeout(() => { S.restPt = [lon, lat]; }, 400);
   const s = sample(lon, lat); lastSample = s;
   eng.update(s, 0);
   hud(s);
@@ -335,7 +337,10 @@ cv.addEventListener("pointerdown", async (e) => {
   try { cv.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
   const p = rel(e); ptrs.set(e.pointerId, p);
   stopAll();
-  if (!eng.on) { await startSound(); if (!ptrs.has(e.pointerId)) return; }   // lifted while the audio started
+  if (!eng.on) {
+    await startSound();
+    if (!ptrs.has(e.pointerId)) { S.pointerTime = performance.now(); touchAt(...toLL(p[0], p[1] - (e.pointerType === "mouse" ? 0 : 46))); return; }   // a quick tap lifted while the audio started: play the place, no long press
+  }
   if (ptrs.size === 2) { clearTimeout(press && press.t); press = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   S.touching = e.pointerType === "touch" || e.pointerType === "pen";
   const lift = S.touching ? 46 : 0;
@@ -355,6 +360,7 @@ cv.addEventListener("pointermove", (e) => {
 });
 const up = (e) => { ptrs.delete(e.pointerId); if (press) { clearTimeout(press.t); press = null; } if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { S.touching = false; S.lifted = true; eng.lift(); kick(); } };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("pointerleave", () => clearTimeout(S.restT));   // leaving the map is not resting at its edge
 cv.addEventListener("contextmenu", (e) => e.preventDefault());     // a long press is a bookmark, not a menu
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), ...rel(e)); }, { passive: false });
 
@@ -439,9 +445,11 @@ function bmLabel(b) {
   return `${placeName(s)}, ${dayText(b.day)}`;
 }
 function saveBookmarks() { store.set("bookmarks", S.bookmarks.map(({ lon, lat, day }) => ({ lon, lat, day }))); }
-function addBookmark() {
-  if (!S.cursor) { $("readout").textContent = "Move the cursor to a place first, then bookmark it."; return; }
-  const b = { lon: +S.cursor[0].toFixed(4), lat: +S.cursor[1].toFixed(4), day: S.day };
+function addBookmark(where) {
+  const at = where || S.cursor;
+  if (!at) { $("readout").textContent = "Move the cursor to a place first, then bookmark it."; return; }
+  const b = { lon: +at[0].toFixed(4), lat: +at[1].toFixed(4), day: S.day };
+  $("bm-fold").open = true;
   if (S.bookmarks.some((x) => x.day === b.day && Math.abs(x.lon - b.lon) < 0.02 && Math.abs(x.lat - b.lat) < 0.02)) { $("readout").textContent = "That place and day is already bookmarked."; return; }
   S.bookmarks.push(b); saveBookmarks(); buildBookmarks(); kick();
   $("readout").textContent = `Bookmarked: ${bmLabel(b)}. ${S.bookmarks.length} in the tour.`;
@@ -653,7 +661,13 @@ async function selftest() {
 $("rail").addEventListener("input", (e) => { stopAll(); setDay(+e.target.value); });
 $("sound").addEventListener("click", () => (eng.on ? stopSound() : startSound()));
 $("play").addEventListener("click", togglePlay);
-$("bm-add").addEventListener("click", addBookmark);
+$("bm-add").addEventListener("click", () => addBookmark(S.restPt || S.cursor));
+// B and P work anywhere on the page, not only with the map focused (but not while typing)
+document.addEventListener("keydown", (e) => {
+  if (e.target === cv || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input[type=text], textarea, select")) return;
+  if (e.key === "b" || e.key === "B") { e.preventDefault(); addBookmark(); }
+  else if (e.key === "p" || e.key === "P") { e.preventDefault(); togglePlay(); }
+});
 $("tour").addEventListener("click", tour);
 $("bm-clear").addEventListener("click", () => { S.bookmarks = []; saveBookmarks(); buildBookmarks(); kick(); $("readout").textContent = "Bookmarks cleared."; });
 $("bm-link").addEventListener("click", async () => {
@@ -672,6 +686,6 @@ if (DEBUG) $("debug").hidden = false;
 // in the Day 28 wrapper page's frame: report the page height so the frame fits it
 if (window.parent !== window) {
   document.body.classList.add("framed");   // the wrapper page carries the title
-  const report = () => window.parent.postMessage({ day28Height: Math.ceil(document.documentElement.scrollHeight) }, location.origin);
-  new ResizeObserver(report).observe(document.body); addEventListener("load", report);
+  const report = () => window.parent.postMessage({ day28Height: Math.ceil(document.querySelector("main").getBoundingClientRect().bottom + scrollY) }, location.origin);   // the content, not the frame: documentElement.scrollHeight never shrinks below the frame, so a closed fold left a gap
+  new ResizeObserver(report).observe(document.querySelector("main")); addEventListener("load", report);
 }

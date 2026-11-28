@@ -108,6 +108,9 @@ addEventListener("message", (e) => {
 <p class="small">This is Anishinaabe land and water, Gichigami, including Ojibwe nations with treaty rights here: the Robinson-Superior Treaty of 1850, and the treaties of 1836, 1842 and 1854. This acknowledgement is a draft, open to correction.</p>
 <p class="small">I chose the lake, the day, the senses to map and the changes along the way (wind as its own voice, the snowpack as a tone, playing the days, bookmarks). Claude Code (Anthropic; Claude Opus 5.5) built the data pipeline, the sound engine, the page and its tests. Claude Fable 5.2 and Gemini (Neon, through Antigravity) reviewed the design.</p>
 </details>
+<details class="formula d28-fold"><summary>References</summary>
+<p class="small">European Space Agency (2022). Copernicus DEM (GLO-90). <a href="https://doi.org/10.5270/ESA-c5d3d65">doi:10.5270/ESA-c5d3d65</a><br>Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. <i>Quarterly Journal of the Royal Meteorological Society</i> 146, 1999–2049. <a href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a><br>Lehner, B., and Grill, G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems. <i>Hydrological Processes</i> 27, 2171–2186. <a href="https://doi.org/10.1002/hyp.9740">doi:10.1002/hyp.9740</a><br>Muñoz-Sabater, J., Dutra, E., Agustí-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. <i>Earth System Science Data</i> 13, 4349–4383. <a href="https://doi.org/10.5194/essd-13-4349-2021">doi:10.5194/essd-13-4349-2021</a></p>
+</details>
 ```
 
 :::

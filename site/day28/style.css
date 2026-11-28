@@ -53,8 +53,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .bookmarks li { display: flex; gap: 6px; }
 .bookmarks .bm-go { flex: 1; text-align: left; }
 .bm-url { width: 100%; margin-top: 8px; font: 400 13px var(--mono); padding: 6px; }
-.mixer { margin-top: 18px; font-size: 15px; }
-.mixer summary { font: 400 18px/1.4 var(--serif); cursor: pointer; }
+.mixer { font-size: 15px; }
+.fold { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+.fold > summary { font: 400 18px/1.4 var(--serif); cursor: pointer; }
 .mixer > label, .mixer fieldset label { display: block; margin: 8px 0; }
 .mixer select { max-width: 100%; display: block; margin-top: 4px; }
 .mixer fieldset { border: 1px solid var(--line); margin: 10px 0; }

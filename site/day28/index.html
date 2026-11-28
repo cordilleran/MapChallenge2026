@@ -33,15 +33,15 @@
       <output id="daylabel" for="rail"></output></label>
   </div>
 
-  <section aria-labelledby="places-h">
-    <h2 id="places-h">Places</h2>
+  <details class="fold" id="places-fold">
+    <summary>Places</summary>
     <p class="small">Each place moves the cursor there and plays it. The lake places show the day's ice and the note that region's ice sings; the river mouths show the river against the week before. Then step the cursor:</p>
     <div class="steps">
       <button type="button" data-step="0,-1">North</button><button type="button" data-step="-1,0">West</button>
       <button type="button" data-step="1,0">East</button><button type="button" data-step="0,1">South</button>
     </div>
     <ul id="places" class="places"></ul>
-  </section>
+  </details>
 
   <section aria-labelledby="walks-h">
     <h2 id="walks-h">Listen first, or take a walk</h2>
@@ -53,9 +53,9 @@
     </div>
   </section>
 
-  <section aria-labelledby="bm-h">
-    <h2 id="bm-h">Your bookmarks</h2>
-    <p class="small">Keep a place and its day with a long press on the map, the B key, or the button. The tour glides from one to the next and rests at each. Bookmarks stay in this browser; a link carries them to another.</p>
+  <details class="fold" id="bm-fold">
+    <summary>Your bookmarks</summary>
+    <p class="small">Keep a place and its day with a long press on the map, the B key, or the button. With hover on, rest the mouse on the place, then press B (the button keeps the last place the mouse rested on). The tour glides from one to the next and rests at each. Bookmarks stay in this browser; a link carries them to another.</p>
     <div class="walks">
       <button type="button" id="bm-add">Bookmark the cursor</button>
       <button type="button" id="tour" aria-pressed="false" disabled>Play the tour</button>
@@ -65,9 +65,9 @@
     <input type="text" id="bm-url" class="bm-url" readonly hidden aria-label="Link to the tour">
     <p id="bm-empty" class="small">No bookmarks yet.</p>
     <ol id="bookmarks" class="bookmarks"></ol>
-  </section>
+  </details>
 
-  <details class="mixer">
+  <details class="mixer fold">
     <summary>Voices and levels</summary>
     <fieldset class="out"><legend>Listening on</legend>
       <label><input type="radio" name="out" value="earbuds"> Earbuds or headphones (as designed)</label>

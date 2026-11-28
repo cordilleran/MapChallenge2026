@@ -17,9 +17,9 @@ with sync_playwright() as p:
         page.goto(BASE + url, wait_until="load")
         if prep:
             page.wait_for_function("document.getElementById('status').textContent === ''", timeout=30000)
+            page.evaluate("document.querySelectorAll('details.fold').forEach((d) => (d.open = true))")   # every fold open
             page.locator("#places .place").first.click()
             page.locator("#bm-add").click()
-            page.locator(".mixer summary").click()
             page.wait_for_timeout(500)
         page.add_script_tag(content=AXE)
         r = page.evaluate("axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}})")
