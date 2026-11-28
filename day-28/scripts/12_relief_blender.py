@@ -99,7 +99,7 @@ ob.data.materials.append(mat)
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
 sun.data.energy = 3.8
 sun.data.angle = radians(1.5)
-sun.rotation_euler = (radians(55), 0, radians(-315 + 180 + 90))   # 35 deg above the horizon, light from the north-west
+sun.rotation_euler = (radians(55), 0, radians(-135))   # 35 deg above the horizon; the light travels toward the south-east, so it comes from the north-west (315 deg)
 sc.collection.objects.link(sun)
 world = bpy.data.worlds.new("sky")
 world.use_nodes = True

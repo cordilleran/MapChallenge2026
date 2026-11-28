@@ -61,6 +61,7 @@ export class Engine {
   }
 
   async start() {
+    clearTimeout(this._sleep);
     if (!this.ctx) this._build();
     if (this.ctx.state !== "running") await this.ctx.resume();
     this.on = true;
@@ -71,6 +72,9 @@ export class Engine {
     if (!this.ctx) return;
     this.on = false;
     this._set(this.master.gain, 0, 0.15);
+    // after the fade, suspend the context so a phone is not running silent oscillators (start() resumes it)
+    clearTimeout(this._sleep);
+    this._sleep = setTimeout(() => { if (!this.on && this.ctx.state === "running") this.ctx.suspend(); }, 800);
   }
 
   _set(param, v, tc = TC) {

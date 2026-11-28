@@ -14,13 +14,23 @@ The day page carries the story in words, the voice table, methods, checks, limit
 
 ## Build, in order
 
-Data go in a datastore folder outside the repo (`$D` below), with `raw/`, `extract/` and `derived/` inside. Python 3.12 with the packages pinned in `requirements.lock.txt`. ERA5 needs a Copernicus CDS account (`~/.cdsapirc`). The lake fields come from the Superior Ice Year sonification's season files (GLSEA ice and temperature, fetched by `scripts/fetch_icecover.py` in [sonify-viz](https://github.com/cordilleran/sonify-viz)), and the colours from its `scripts/superior_palette.py`. `$BATHY` is NOAA NCEI's Lake Superior 3-arc-second bathymetry GeoTIFF.
+Set these first:
+
+- `D`: a datastore folder outside the repo; the scripts make `raw/`, `extract/` and `derived/` inside it. Put `hybas_na_lev06_v1c.zip` (HydroBASINS level 6) and `HydroRIVERS_v10_na_shp.zip` (HydroRIVERS North America), both from [hydrosheds.org](https://www.hydrosheds.org/), in `$D/raw/`.
+- `ICE`: the Superior Ice Year season files (GLSEA ice and surface temperature, `sup_ice_wy2526.nc` and its SST twin), made by `scripts/fetch_icecover.py` in [sonify-viz](https://github.com/cordilleran/sonify-viz).
+- `PALETTE_DIR`: the folder holding sonify-viz's `scripts/superior_palette.py` (the piece's colours).
+- `BATHY`: NOAA NCEI's Lake Superior 3-arc-second bathymetry GeoTIFF.
+- `OUT`: a scratch folder for the relief's intermediate files (about 20 MB).
+
+Python 3.12 with the packages pinned in `requirements.lock.txt`; Blender 5.3 for the relief; ffmpeg; Playwright for the tests and the thumbnail (set `PW_CHROMIUM` and `PW_FIREFOX` to browser binaries, or leave them unset to use Playwright's own). ERA5 needs a Copernicus CDS account (`~/.cdsapirc`).
 
 ```bash
 python3 -I scripts/01_basin_rivers.py "$D"                 # HydroBASINS level 6 upstream of the St. Marys; HydroRIVERS in the basin
 python3 -I scripts/02_lake_ice_inflows.py "$D" "$ICE"      # GLSEA ice and SST for the 35 days; inflow reaches
 python3 -I scripts/03_gauges.py "$D"                       # USGS NWIS and Water Survey of Canada daily flow, 61 gauges
 python3 -I scripts/04_era5_cds.py "$D"                     # ERA5-Land and ERA5 from the CDS
+for f in "$D"/raw/era5land_2026*.nc "$D"/raw/era5sl_2026*.nc; do   # each download is a zip of two NetCDFs, whatever its name
+  d="$D/extract/era5/$(basename "$f" .nc)"; mkdir -p "$d"; unzip -o -q "$f" -d "$d"; done
 python3 -I scripts/05_dem.py "$D"                          # Copernicus GLO-90 tiles from AWS open data
 python3 -I scripts/07_regions_bench.py "$D" "$ICE" "$BATHY" eleven 8   # the eleven lake regions (beta 8, D430)
 python3 -I scripts/08_river_field.py "$D"                  # nearest channel, its size and river system, on a 0.01-degree grid

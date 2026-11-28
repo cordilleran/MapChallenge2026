@@ -66,10 +66,10 @@ function riverFlow(system, day = S.day) {
   const rs = S.meta.river.systems; const key = String(system);
   const g = rs.gauged[key] || rs.gauged[String(rs.borrow[key])];
   if (!g) return null;
-  const q = g.q[day], q7 = g.q[Math.max(0, day - 7)];
-  if (q == null || q7 == null) return null;
+  const q = g.q[day], q7 = day >= 7 ? g.q[day - 7] : null;   // the data start on 1 March: no week-before reading until 8 March
+  if (q == null) return null;
   const flags = g.flags[day] || "";
-  return { q, change: q7 > 0 ? q / q7 - 1 : 0, gauge: g.name, borrowed: !rs.gauged[key], provisional: /P|Provisional/.test(flags),
+  return { q, change: q7 > 0 ? q / q7 - 1 : null, gauge: g.name, borrowed: !rs.gauged[key], provisional: /P|Provisional/.test(flags),
     ice: /Ice|\be\b|B/.test(flags) };
 }
 // the day's mean ice per region, for the place buttons
@@ -95,7 +95,10 @@ function sample(lon, lat) {
     if (L) { lakeN++; for (const k in acc) acc[k] += L[k]; regW.set(L.region, (regW.get(L.region) || 0) + 1); iceMin = Math.min(iceMin, L.ice); iceMax = Math.max(iceMax, L.ice); continue; }
     const R = sampleRiver(lo, la); if (R && R.inBasinLand) landN++;
   }
-  const lake = lakeN / pts.length, land = landN / pts.length, outside = lake + land < 0.5;
+  let lake = lakeN / pts.length; const land = landN / pts.length;
+  const Rc = sampleRiver(lon, lat);
+  if (lake < 0.5 && lakeN && !(Rc && Rc.inBasinLand)) lake = 0.5;   // the shore: the centre is not basin land, so read it as the lake
+  const outside = lake + land < 0.5;
   for (const k in acc) acc[k] = lakeN ? acc[k] / lakeN : 0;
   const regions = [...regW.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, w]) => ({ name: S.meta.regions[id - 1], w: w / lakeN }));
   const Lm = S.meta.land, Sm = S.meta.sky;
@@ -107,7 +110,7 @@ function sample(lon, lat) {
   let river = null, flow = null;
   if (R && R.inBasinLand) {
     flow = riverFlow(R.system);
-    river = { prox: Math.exp(-R.distKm / (0.8 + 2.5 * R.upland)), size: R.upland, change: flow ? flow.change * 2 : 0, ice: flow ? flow.ice : false };
+    river = { prox: Math.exp(-R.distKm / (0.8 + 2.5 * R.upland)), size: R.upland, change: flow && flow.change != null ? flow.change * 2 : 0, ice: flow ? flow.ice : false };
   }
   return { lon, lat, lake, land, outside, ...acc, edge: iceMax - iceMin > 40 ? 1 : 0, regions, swe, sweChange, snowCover, t2m,
     wind, gust, precip, snowfall, river, flow, riverInfo: R, shoreKm: R ? R.shoreKm : 0, pointerTime: S.pointerTime };
@@ -116,7 +119,7 @@ function sample(lon, lat) {
 // ---------- words for the readout (spoken at rest, O11)
 const fmt = (v, d = 0) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString("en-CA");
 const unit = (v, one, many, d = 0) => `${fmt(v, d)} ${Number(fmt(v, d)) === 1 ? one : many}`;
-const titleCase = (t) => t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(At|Near|Below|Above|Nr|No)\b/g, (m) => m.toLowerCase()).replace(/, (Mn|Mi|Wi)$/, (m) => m.toUpperCase());
+const titleCase = (t) => t.toLowerCase().replace(/(^|[\s(\-\/])([a-z])/g, (m) => m.toUpperCase()).replace(/\b(At|Near|Below|Above|Nr|No)\b/g, (m) => m.toLowerCase()).replace(/, (Mn|Mi|Wi)$/, (m) => m.toUpperCase());
 const dayText = (d = S.day, o = { day: "numeric", month: "long" }) => new Date(S.meta.dates[d] + "T12:00").toLocaleDateString("en-CA", o);
 const spoken = (n) => n.replace("♯", " sharp ");
 const precipWord = (s) => (s.snowfall >= s.precip * 0.6 ? "snow" : s.snowfall > 0.5 ? "rain and snow" : "rain");
@@ -143,7 +146,7 @@ function describe(s) {
     const R = s.riverInfo, name = RIVER_NAMES[R.system];
     let riv = name ? `${name} River basin, ${fmt(R.distKm, 1)} kilometres from a channel` : `${fmt(R.distKm, 1)} kilometres from a channel`;
     if (s.flow) {
-      const c = s.flow.change, dir = Math.abs(c) < 0.08 ? "steady" : c > 0 ? `rising, ${fmt(c * 100)} per cent above last week` : `falling, ${fmt(-c * 100)} per cent below last week`;
+      const c = s.flow.change, dir = c == null ? "gauged, with no reading for the week before in this record" : Math.abs(c) < 0.08 ? "steady" : c > 0 ? `rising, ${fmt(c * 100)} per cent above last week` : `falling, ${fmt(-c * 100)} per cent below last week`;
       riv += `; the river is ${dir} (gauge${s.flow.borrowed ? " on the nearest gauged river" : ""}: ${titleCase(s.flow.gauge)}${s.flow.provisional ? ", provisional" : ""}${s.flow.ice ? ", ice-affected" : ""})`;
     }
     const snow = s.swe < 5 ? "Little snow on the ground" : `Snow water ${fmt(s.swe)} millimetres` + (s.sweChange <= -3 ? `, thinning ${fmt(-s.sweChange)} in three days` : s.sweChange >= 3 ? `, growing ${fmt(s.sweChange)} in three days` : "");
@@ -168,7 +171,7 @@ function hud(s) {
   } else if (!s.outside) {
     rows.push(chip("snow w.e.", `${fmt(s.swe)} mm`, s.swe / 250));
     if (Math.abs(s.sweChange) >= 3) rows.push(chip("3 days", `${s.sweChange > 0 ? "+" : "−"}${fmt(Math.abs(s.sweChange))} mm`));
-    if (s.flow) rows.push(chip("river", s.flow.change >= 0.08 ? `↑ ${fmt(s.flow.change * 100)} %` : s.flow.change <= -0.08 ? `↓ ${fmt(-s.flow.change * 100)} %` : "steady"));
+    if (s.flow && s.flow.change != null) rows.push(chip("river", s.flow.change >= 0.08 ? `↑ ${fmt(s.flow.change * 100)} %` : s.flow.change <= -0.08 ? `↓ ${fmt(-s.flow.change * 100)} %` : "steady"));
   }
   rows.push(chip("wind", `${fmt(s.wind)} m/s`, s.wind / 14), chip("gust", `${fmt(s.gust)}`));
   if (s.precip >= 1) rows.push(chip(precipWord(s), `${fmt(s.precip)} mm`));
@@ -204,7 +207,7 @@ function drawLayer(fade = false) {
   g.save(); clipRings(S.outline.basin); g.clip(); g.imageSmoothingEnabled = true; g.globalCompositeOperation = "soft-light";
   g.drawImage(lc, lx0, ly0, lx1 - lx0, ly1 - ly0); g.globalCompositeOperation = "source-over"; g.restore();
   // rivers are drawn in draw(), at a width that holds on screen as you zoom
-  S.riverStyle = S.rivers.map(([sys, u]) => { const f = riverFlow(sys); const ch = f ? Math.max(-0.5, Math.min(0.8, f.change)) : 0;
+  S.riverStyle = S.rivers.map(([sys, u]) => { const f = riverFlow(sys); const ch = f && f.change != null ? Math.max(-0.5, Math.min(0.8, f.change)) : 0;
     const t = Math.max(0, (u - 0.55) / 0.45);   // 0 at 300 km2, 1 at 30,000 km2
     return [`rgba(36,50,60,${Math.min(0.92, 0.58 + 0.34 * t + 0.2 * ch)})`, (0.7 + 1.5 * t * t) * (1 + 0.6 * Math.max(0, ch))]; });
   // ice: the day's GLSEA field as a winter-white veil on the lake
@@ -217,7 +220,7 @@ function drawLayer(fade = false) {
   ig.putImageData(ii, 0, 0);
   const [ix0, iy0] = px(m.lon0 - m.dlon / 2, m.lat0 + (m.ny - 0.5) * m.dlat), [ix1, iy1] = px(m.lon0 + (m.nx - 0.5) * m.dlon, m.lat0 - m.dlat / 2);
   // clipped to the fine shoreline (the NCEI 3" lake of the relief), not the 1.4 km GLSEA outline
-  const iv = document.createElement("canvas"); iv.width = P.w; iv.height = P.h;
+  const iv = S.iceCanvas || (S.iceCanvas = document.createElement("canvas")); iv.width = P.w; iv.height = P.h;   // width reset clears it
   const ivg = iv.getContext("2d"); ivg.imageSmoothingEnabled = true; ivg.drawImage(ic, ix0, iy0, ix1 - ix0, iy1 - iy0);
   ivg.globalCompositeOperation = "destination-in"; ivg.drawImage(S.lakeMask, 0, 0, P.w, P.h);
   g.drawImage(iv, 0, 0);
@@ -236,7 +239,9 @@ function frame() { animRAF = 0; const busy = draw(); if (busy) kick(); }
 
 const wake = [];
 const WAKE_MS = reduceMotion ? 900 : 2500;
+let wakeTimer = 0;
 function draw() {
+  if (!layer.width || !S.rivers || !S.riverStyle) return false;   // nothing to draw before the data arrive (a resize can come first)
   const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const k = canvasScale() * S.view.k * dpr, now = performance.now();
@@ -267,10 +272,12 @@ function draw() {
     while (wake.length && now - wake[0][2] > WAKE_MS) wake.shift();
     for (const [wx, wy, t] of wake) { cx2.fillStyle = `rgba(20,30,38,${0.2 * (1 - (now - t) / WAKE_MS)})`; cx2.beginPath(); cx2.arc(wx, wy, 2.2 * dpr, 0, 7); cx2.fill(); }
     if (wake.length && !reduceMotion) busy = true;
-    const lift = S.touching ? 46 * dpr : 0;      // the finger hides the place: the ring rides above it
-    cx2.strokeStyle = "#16222a"; cx2.lineWidth = 2 * dpr; cx2.beginPath(); cx2.arc(sx, sy - lift, 9 * dpr, 0, 7); cx2.stroke();
-    cx2.strokeStyle = "#eef3f6"; cx2.lineWidth = 1 * dpr; cx2.beginPath(); cx2.arc(sx, sy - lift, 11 * dpr, 0, 7); cx2.stroke();
-    if (lift) { cx2.strokeStyle = "rgba(22,34,42,0.5)"; cx2.beginPath(); cx2.moveTo(sx, sy - lift + 9 * dpr); cx2.lineTo(sx, sy - 6 * dpr); cx2.stroke(); }
+    else if (wake.length && !wakeTimer) wakeTimer = setTimeout(() => { wakeTimer = 0; kick(); }, WAKE_MS);   // reduced motion: clear it once, no fade
+    // the cursor is the sampled point; with a finger it sits 46 px above the touch, and a line runs down to the finger
+    const lift = S.touching ? 46 * dpr : 0;
+    cx2.strokeStyle = "#16222a"; cx2.lineWidth = 2 * dpr; cx2.beginPath(); cx2.arc(sx, sy, 9 * dpr, 0, 7); cx2.stroke();
+    cx2.strokeStyle = "#eef3f6"; cx2.lineWidth = 1 * dpr; cx2.beginPath(); cx2.arc(sx, sy, 11 * dpr, 0, 7); cx2.stroke();
+    if (lift) { cx2.strokeStyle = "rgba(22,34,42,0.5)"; cx2.beginPath(); cx2.moveTo(sx, sy + 9 * dpr); cx2.lineTo(sx, sy + lift - 6 * dpr); cx2.stroke(); }
   }
   return busy;
 }
@@ -285,7 +292,7 @@ const settings = store.get("settings", {});
 const eng = new Engine({ snowfall: qs.get("snowfall") || settings.snowfall, wind: settings.wind, speaker: settings.speaker, levels: settings.levels });
 let lastSample = null, readTimer = 0;
 function touchAt(lon, lat, from = "pointer") {
-  S.cursor = [lon, lat]; S.restSince = performance.now();
+  S.cursor = [lon, lat]; S.restSince = performance.now(); S.lifted = false;
   const s = sample(lon, lat); lastSample = s;
   eng.update(s, 0);
   hud(s);
@@ -296,10 +303,10 @@ function touchAt(lon, lat, from = "pointer") {
 function short(s) {
   if (s.lake >= 0.5) return `${placeName(s)}, ice ${fmt(s.ice)} per cent` + (s.crackle >= 5 ? ", breaking" : s.shear >= 5 ? ", drifting" : "");
   if (s.outside) return "outside the basin";
-  return `${placeName(s)}, snow water ${fmt(s.swe)} millimetres` + (s.flow ? `, river ${s.flow.change >= 0.08 ? "rising" : s.flow.change <= -0.08 ? "falling" : "steady"}` : "");
+  return `${placeName(s)}, snow water ${fmt(s.swe)} millimetres` + (s.flow && s.flow.change != null ? `, river ${s.flow.change >= 0.08 ? "rising" : s.flow.change <= -0.08 ? "falling" : "steady"}` : "");
 }
 setInterval(() => {   // rest: after about four seconds still, local seats ease back (relief)
-  if (!lastSample || !eng.on) return;
+  if (!lastSample || !eng.on || S.lifted) return;
   const still = (performance.now() - S.restSince) / 1000;
   if (still > 4 && still < 4.3) eng.update({ ...lastSample, pointerTime: 0 }, 1);
   if (DEBUG) $("debug").textContent = `voices ${eng.activeVoices()} · pointer→param ${eng.voiceLog.length ? fmt(eng.voiceLog.reduce((a, b) => a + b, 0) / eng.voiceLog.length, 1) : "–"} ms · outputLatency ${eng.ctx && eng.ctx.outputLatency ? fmt(eng.ctx.outputLatency * 1000) : "n/a"} ms · base ${eng.ctx ? fmt(eng.ctx.baseLatency * 1000, 1) : "–"} ms · reduced motion ${reduceMotion}`;
@@ -328,7 +335,7 @@ cv.addEventListener("pointerdown", async (e) => {
   try { cv.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
   const p = rel(e); ptrs.set(e.pointerId, p);
   stopAll();
-  if (!eng.on) await startSound();
+  if (!eng.on) { await startSound(); if (!ptrs.has(e.pointerId)) return; }   // lifted while the audio started
   if (ptrs.size === 2) { clearTimeout(press && press.t); press = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   S.touching = e.pointerType === "touch" || e.pointerType === "pen";
   const lift = S.touching ? 46 : 0;
@@ -346,7 +353,7 @@ cv.addEventListener("pointermove", (e) => {
   }
   if (ptrs.size === 1) { const lift = S.touching ? 46 : 0; S.pointerTime = performance.now(); touchAt(...toLL(p[0], p[1] - lift)); }
 });
-const up = (e) => { ptrs.delete(e.pointerId); if (press) { clearTimeout(press.t); press = null; } if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { S.touching = false; eng.lift(); kick(); } };
+const up = (e) => { ptrs.delete(e.pointerId); if (press) { clearTimeout(press.t); press = null; } if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) { S.touching = false; S.lifted = true; eng.lift(); kick(); } };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("contextmenu", (e) => e.preventDefault());     // a long press is a bookmark, not a menu
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), ...rel(e)); }, { passive: false });
@@ -475,7 +482,8 @@ function bookmarkLink() {
 function readHashBookmarks() {
   const m = location.hash.match(/tour=([^&]+)/); if (!m) return null;
   const out = [];
-  for (const part of decodeURIComponent(m[1]).split(";")) {
+  let raw; try { raw = decodeURIComponent(m[1]); } catch { return null; }
+  for (const part of raw.split(";")) {
     const [lon, lat, md] = part.split(","); const day = S.meta.dates.indexOf(`2026-${md}`);
     if (Number.isFinite(+lon) && Number.isFinite(+lat) && day >= 0) out.push({ lon: +lon, lat: +lat, day });
   }
@@ -483,6 +491,18 @@ function readHashBookmarks() {
 }
 
 // ---------- places (TalkBack: swipe through the list, double-tap to go there, D422); each carries the day's state
+// a river mouth's place: the nearest land cell of that river's own system, within about 25 km, near its channel
+function onRiver(m) {
+  const r = S.meta.river, i0 = Math.round((r.north - m.lat) / r.res), j0 = Math.round((m.lon - r.west) / r.res), n = r.ny * r.nx;
+  let best = null, bd = Infinity;
+  for (let di = -25; di <= 25; di++) for (let dj = -25; dj <= 25; dj++) {
+    const i = i0 + di, j = j0 + dj; if (i < 0 || j < 0 || i >= r.ny || j >= r.nx) continue;
+    const k = i * r.nx + j; if (S.river[k] === 255 || S.river[2 * n + k] + 256 * S.river[3 * n + k] !== m.system) continue;
+    const d = Math.hypot(di, dj * Math.cos(m.lat * Math.PI / 180)) + 0.5 * S.river[k] + (S.river[4 * n + k] < 2 ? 4 : 0);   // near, on the channel, a little inland
+    if (d < bd) { bd = d; best = [r.west + j * r.res, r.north - i * r.res]; }
+  }
+  return best || [m.lon, m.lat];
+}
 function buildPlaces() {
   const ul = $("places"); ul.textContent = "";
   const add = (name, lon, lat, kind, ref) => { const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button"; b.className = `place ${kind}`;
@@ -491,7 +511,7 @@ function buildPlaces() {
     b.addEventListener("click", async () => { stopAll(); if (!eng.on) await startSound(); S.pointerTime = 0; touchAt(lon, lat, "key"); });
     li.append(b); ul.append(li); };
   S.places.regions.forEach((r) => add(r.name, r.lon, r.lat, "lake", S.meta.regions.indexOf(r.name)));
-  S.places.mouths.forEach((m) => add(`${RIVER_NAMES[m.system] || "River"} River mouth`, m.lon + 0.05 * Math.sign(-87 - m.lon), m.lat + (m.lat > 47.5 ? 0.08 : -0.08), "river", m.system));
+  S.places.mouths.forEach((m) => { const [lo, la] = onRiver(m); add(`${RIVER_NAMES[m.system] || "River"} River mouth`, lo, la, "river", m.system); });
   updatePlaces();
 }
 function updatePlaces() {
@@ -501,20 +521,21 @@ function updatePlaces() {
     const pv = b.querySelector(".pv"), bar = b.querySelector(".pbar i");
     if (b.dataset.kind === "lake") {
       const v = ice ? ice[+b.dataset.ref] : 0;
-      pv.innerHTML = `${v < 3 ? "open" : `ice ${fmt(v)} %`} · ${hid("♪")}${sr("note")} ${noteName(regionNote(b.dataset.name))}`;
+      const nn = noteName(regionNote(b.dataset.name));
+      pv.innerHTML = `${v < 3 ? "open" : `ice ${fmt(v)} %`} · ${hid("♪ " + nn)}${sr("note " + spoken(nn))}`;
       bar.style.width = `${Math.round(v)}%`;
     } else {
-      const f = riverFlow(+b.dataset.ref), c = f ? f.change : 0;
-      pv.innerHTML = !f ? "no gauge" : c >= 0.08 ? `${hid("↑")}${sr("rising")} ${fmt(c * 100)} %` : c <= -0.08 ? `${hid("↓")}${sr("falling")} ${fmt(-c * 100)} %` : "steady";
+      const f = riverFlow(+b.dataset.ref), c = f && f.change != null ? f.change : 0;
+      pv.innerHTML = !f ? "no gauge" : f.change == null ? "gauged" : c >= 0.08 ? `${hid("↑")}${sr("rising")} ${fmt(c * 100)} %` : c <= -0.08 ? `${hid("↓")}${sr("falling")} ${fmt(-c * 100)} %` : "steady";
       bar.style.width = `${Math.round(Math.min(100, 50 + 50 * Math.max(-1, Math.min(1, c))))}%`;
     }
   });
 }
-function stepBtn(dx, dy) { if (!S.cursor) S.cursor = [-87.5, 47.6]; stopAll(); const [x, y] = px(...S.cursor); const st = 30 / (canvasScale() * S.view.k); S.pointerTime = 0; touchAt(...ll(x + dx * st, y + dy * st), "key"); }
+async function stepBtn(dx, dy) { if (!S.cursor) S.cursor = [-87.5, 47.6]; stopAll(); if (!eng.on) await startSound(); const [x, y] = px(...S.cursor); const st = 30 / (canvasScale() * S.view.k); S.pointerTime = 0; touchAt(...ll(x + dx * st, y + dy * st), "key"); }
 
 // ---------- the mixer (D438): a level per voice, the falling-snow and wind voices, speaker or earbuds; kept in this browser
 function saveSettings() { store.set("settings", { snowfall: eng.snowfallKind, wind: eng.windKind, speaker: eng.speaker, levels: eng.levels }); }
-function buildMixer() {
+function buildLevels() {
   const box = $("levels"); box.textContent = "";
   for (const [k, label] of VOICES) {
     const id = `lv-${k}`, row = document.createElement("div"); row.className = "lv";
@@ -524,8 +545,11 @@ function buildMixer() {
     const show = () => { const v = +inp.value; out.textContent = v === 0 ? "off" : `${v > 1 ? "+" : ""}${fmt(20 * Math.log10(v), 0)} dB`; inp.setAttribute("aria-valuetext", out.textContent); };
     inp.value = eng.levels[k]; show();
     inp.addEventListener("input", () => { eng.setLevel(k, +inp.value); show(); saveSettings(); });
-    row.append(); box.append(row);
+    box.append(row);
   }
+}
+function buildMixer() {   // once: the pickers and the reset keep their listeners; the reset rebuilds only the level rows
+  buildLevels();
   const sf = $("snowfall"); sf.textContent = "";
   for (const [k, t] of Object.entries(SNOWFALL)) { const o = document.createElement("option"); o.value = k; o.textContent = t; sf.append(o); }
   sf.value = eng.snowfallKind; sf.addEventListener("change", () => { eng.setSnowfall(sf.value); saveSettings(); });
@@ -534,7 +558,7 @@ function buildMixer() {
   wd.value = eng.windKind; wd.addEventListener("change", () => { eng.setWind(wd.value); saveSettings(); });
   document.querySelectorAll("input[name=out]").forEach((r) => { r.checked = (r.value === "speaker") === eng.speaker;
     r.addEventListener("change", () => { eng.setSpeaker(r.value === "speaker" && r.checked); saveSettings(); }); });
-  $("mix-reset").addEventListener("click", () => { VOICES.forEach(([k]) => eng.setLevel(k, 1)); saveSettings(); buildMixer(); });
+  $("mix-reset").addEventListener("click", () => { VOICES.forEach(([k]) => eng.setLevel(k, 1)); saveSettings(); buildLevels(); });
 }
 
 // ---------- date rail
@@ -573,7 +597,7 @@ async function setDay(d, { fade = false, mode = "key" } = {}) {
     // prefetch the other days quietly
     const pre = [];
     for (let d = 0; d < meta.dates.length; d++) if (d !== day0) pre.push(loadDay(d));
-    Promise.all(pre).then(updatePlaces);
+    Promise.all(pre).then(() => { updatePlaces(); buildBookmarks(); });
     if (qs.has("selftest")) { await Promise.all(pre); await selftest(); }
   } catch (err) {
     $("status").textContent = `The map could not load: ${err.message}. It needs a browser with DecompressionStream (Firefox 113 or later).`;
@@ -608,7 +632,7 @@ async function selftest() {
     out.mixer = Object.keys(eng.mix).length;
   } catch (e) { out.audioError = String(e); }
   out.regionIce = regionIce(S.day).map((v) => Math.round(v));
-  out.placeLabels = [...document.querySelectorAll("#places .place")].slice(0, 3).map((b) => b.getAttribute("aria-label"));
+  out.placeLabels = [...document.querySelectorAll("#places .place")].slice(0, 3).map((b) => b.textContent);
   S.cursor = spots.blackBay; touchAt(...spots.blackBay, "quiet"); draw();
   out.hud = $("hud").textContent;
   const post = (path, body) => fetch(path, { method: "POST", body: JSON.stringify(body) });
@@ -642,7 +666,7 @@ $("zin").addEventListener("click", () => { const c = S.cursor ? toScreen(...S.cu
 $("zout").addEventListener("click", () => { const c = S.cursor ? toScreen(...S.cursor) : [cv.clientWidth / 2, cv.clientHeight / 2]; zoomAt(1 / 1.6, ...c); });
 $("hudtoggle").addEventListener("change", (e) => { document.body.classList.toggle("nohud", !e.target.checked); store.set("hud", e.target.checked); });
 $("hudtoggle").checked = store.get("hud", true); document.body.classList.toggle("nohud", !$("hudtoggle").checked);
-addEventListener("resize", () => { fit(); wake.length = 0; kick(); });
+addEventListener("resize", () => { if (!P.w) return; fit(); wake.length = 0; kick(); });
 if (DEBUG) $("debug").hidden = false;
 
 // in the Day 28 wrapper page's frame: report the page height so the frame fits it

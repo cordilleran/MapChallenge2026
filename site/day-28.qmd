@@ -50,7 +50,7 @@ addEventListener("message", (e) => {
 <p class="small">On the land the snowpack was still deep: half the basin held more than about 170 millimetres of water as snow on 2 April. Most rivers were falling that day, after a melt pulse in late March. Green-up in the basin comes in May, after the ice has gone.</p>
 </section>
 <details class="formula d28-fold" id="how-it-sounds"><summary>How it sounds</summary>
-<p class="small">No more than four voices sound at once. Each is tagged by how directly it follows the data: R is the reading itself, D is derived from readings, S is a symbol.</p>
+<p class="small">The sound has four seats, so no more than four kinds of sound play at once: the drone; the water, ice or snowpack under the finger; the crackle or the river; and the sky, where the wind carries the falling snow or rain. Each voice is tagged by how directly it follows the data: R is the reading itself, D is derived from readings, S is a symbol.</p>
 <table class="small d28-voices">
 <thead><tr><th>Under the finger</th><th>Data</th><th>Sound</th><th>Tag</th></tr></thead>
 <tbody>
@@ -80,10 +80,10 @@ addEventListener("message", (e) => {
 <li><b>Basin.</b> HydroBASINS level 6: the unit above the St. Marys outlet and every unit upstream, 33 units, 214,651 km² (about 2 % over the published 210,000 km², because the outlet unit runs down the St. Marys). Rivers from HydroRIVERS.</li>
 <li><b>Lake.</b> GLSEA ice concentration and surface temperature, daily, on its 1.4 km grid, as used by the <i>Superior Ice Year</i> sonification. Breaking is the net loss of ice over three days, counted only where it is not matched by a gain nearby; drift is loss beside gain.</li>
 <li><b>Regions.</b> Eleven lake regions, cut by through-water distance from named seeds, with shallow water costing more to cross (so sills and bays hold together). The open-water divides follow the seeds: they are a design choice, not features of the lake floor.</li>
-<li><b>Land and sky.</b> ERA5-Land at 0.1° for snow water, snow cover and air temperature; ERA5 at 0.25° for wind, gusts, rain and snowfall. The local day runs 06 to 06 UTC.</li>
+<li><b>Land and sky.</b> ERA5-Land at 0.1° for snow water and snow cover; ERA5 at 0.25° for wind, gusts, rain and snowfall. The local day runs 06 to 06 UTC.</li>
 <li><b>Rivers that day.</b> 61 gauges (35 USGS, 26 Water Survey of Canada, provisional): each river takes its gauge's flow against seven days earlier; an ungauged river borrows the nearest gauged river's change.</li>
 <li><b>Picture.</b> Copernicus GLO-90 heights and NOAA NCEI bathymetry, land exaggerated six times and the lake floor 1.6 times, rendered once in Blender (Cycles, a sun from the north-west) and blended half and half with a multidirectional hillshade. The day's snow and ice are drawn over it from the data; the ice is clipped to the 3-arc-second shoreline.</li>
-<li><b>Sound.</b> Web Audio in the browser, from small binary grids for all 35 days (1.6 MB in all, 0.6 MB to first sound). Each value under the finger is read from seven points about 3 mm across.</li>
+<li><b>Sound.</b> Web Audio in the browser, from small binary grids for all 35 days (1.6 MB in all, 0.6 MB to first sound). The lake values under the finger are averaged over seven points about 3 mm across; the land, river and sky values are read at the centre.</li>
 </ol>
 </details>
 <details class="formula d28-fold"><summary>Checks</summary>
@@ -97,6 +97,7 @@ addEventListener("message", (e) => {
 <ul class="small">
 <li>GLSEA's ice is an analysis of ice charts and satellite data on a 1.4 km grid, not a photograph; small bays near the shore may have no cell.</li>
 <li>ERA5 and ERA5-Land are reanalyses: their snow and wind are modelled, and the 0.25° wind is smooth across the shore. The sky is the same across a cell.</li>
+<li>The gauge record here starts on 1 March, so from 1 to 7 March the rivers have no week-before reading and sound steady.</li>
 <li>Canadian gauge data for 2026 are provisional. Gust swells follow the day's ratio of gust to mean wind; their timing within the day is not observed.</li>
 <li>The Long Lac and Ogoki diversions, which send water into the basin from the north, are not drawn yet: their lines have not been traced from a source.</li>
 <li>Green-up is not shown: on these days it has not happened.</li>

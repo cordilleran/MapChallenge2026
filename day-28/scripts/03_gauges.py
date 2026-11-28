@@ -79,7 +79,7 @@ for f in inside:
     (RAW / "wsc_daily" / f"{sid}.csv").write_text(txt)
     n = 0
     for r in csv.reader(io.StringIO(txt)):
-        if len(r) < 4 or r[0].strip() != sid or not r[3]:
+        if len(r) < 7 or r[0].strip() != sid or not r[3]:
             continue
         # daily means are stamped 05:00Z = local midnight (EST); the date is the local day
         rows.append(dict(agency="WSC", station=sid, name=p["STATION_NAME"], lat=f["geometry"]["coordinates"][1],

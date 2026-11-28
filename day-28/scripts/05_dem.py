@@ -13,14 +13,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import geopandas as gpd
 import rasterio
 from rasterio.merge import merge
 
 D = Path(sys.argv[1])
 TILES = D / "raw" / "glo90"
 TILES.mkdir(parents=True, exist_ok=True)
-basin = gpd.read_file(D / "derived" / "superior_basin.gpkg", layer="basin").geometry.iloc[0]
 minx, miny, maxx, maxy = -93.25, 45.70, -83.15, 50.80  # the page frame, so the ghost land outside the basin has relief too
 got, missing = [], 0
 for lat in range(math.floor(miny), math.ceil(maxy)):

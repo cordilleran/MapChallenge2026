@@ -1,16 +1,17 @@
 """Day 28 accessibility check: axe-core (WCAG 2.1 A and AA) on the map page, with its folds open and a place
 played, and on the wrapper page. Usage: python axe_test.py <base url of the site> <axe.min.js> [out.json]"""
 import json
+import os
 import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 BASE, AXE = sys.argv[1], Path(sys.argv[2]).read_text()
-CHROME = Path.home() / ".cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
+CHROME = Path(os.environ.get("PW_CHROMIUM", Path.home() / ".cache/ms-playwright/chromium-1255/chrome-linux64/chrome"))
 res = {}
 with sync_playwright() as p:
-    br = p.chromium.launch(executable_path=str(CHROME), args=["--autoplay-policy=no-user-gesture-required"])
+    br = p.chromium.launch(executable_path=str(CHROME) if CHROME.exists() else None, args=["--autoplay-policy=no-user-gesture-required"])
     for name, url, prep in (("map", "day28/index.html", True), ("map_phone", "day28/index.html", True), ("wrapper", "day-28.html", False)):
         page = br.new_page(viewport={"width": 412, "height": 900} if "phone" in name else {"width": 1280, "height": 1000})
         page.goto(BASE + url, wait_until="load")

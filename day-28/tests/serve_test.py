@@ -30,7 +30,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             (OUT / "result.json").write_bytes(body)
         elif self.path.startswith("/__shot"):
             d = json.loads(body)
-            (OUT / f"shot_{d['name']}.png").write_bytes(base64.b64decode(d["png"].split(",", 1)[1]))
+            (OUT / f"shot_{Path(str(d['name'])).name}.png").write_bytes(base64.b64decode(d["png"].split(",", 1)[1]))
         self.send_response(204)
         self.end_headers()
 

@@ -7,6 +7,7 @@ Usage: python ui_test.py <base url, e.g. http://127.0.0.1:8899/day28/> <out dir>
 Browsers come from ~/.cache/ms-playwright (CHROME, FIREFOX below).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,8 +16,8 @@ from playwright.sync_api import sync_playwright
 BASE, OUT = sys.argv[1], Path(sys.argv[2])
 WHICH = sys.argv[3:] or ["chromium", "firefox"]
 CACHE = Path.home() / ".cache/ms-playwright"
-CHROME = CACHE / "chromium-1255/chrome-linux64/chrome"
-FIREFOX = CACHE / "firefox-1572/firefox/firefox"
+CHROME = Path(os.environ.get("PW_CHROMIUM", CACHE / "chromium-1255/chrome-linux64/chrome"))   # else Playwright's own browser
+FIREFOX = Path(os.environ.get("PW_FIREFOX", CACHE / "firefox-1572/firefox/firefox"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -24,7 +25,7 @@ def run(p, name):
     btype = p.chromium if name == "chromium" else p.firefox
     exe = CHROME if name == "chromium" else FIREFOX
     args = ["--autoplay-policy=no-user-gesture-required"] if name == "chromium" else []
-    br = btype.launch(executable_path=str(exe), args=args,
+    br = btype.launch(executable_path=str(exe) if exe.exists() else None, args=args,
                       firefox_user_prefs={"media.autoplay.default": 0} if name == "firefox" else None)
     res = {"browser": name}
     for label, ctx_args in (("desk", dict(viewport={"width": 1280, "height": 1000})),
