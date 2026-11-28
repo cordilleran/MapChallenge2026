@@ -42,6 +42,9 @@ blender -b -P scripts/12_relief_blender.py -- "$OUT/heights.npz" "$OUT/render.pn
 ffmpeg -i "$OUT/render.png" -pix_fmt rgb24 "$OUT/render8.png"
 python3 -I scripts/13_relief_post.py "$OUT/heights.npz" "$OUT/render8.png" "$OUT/standin/relief.webp" ../site/day28/img 1.4 0.5
 python3 scripts/14_thumb.py http://127.0.0.1:8899/ ../site   # calendar thumbnail and social card, from the served page
+# after publication: the video (needs a PulseAudio null sink, see the script) and 2x stills, from the live page
+python3 scripts/15_video.py "$OUT/raw.webm"
+python3 scripts/16_stills.py
 ```
 
 `06_greenup_appeears.py` (MODIS green-up from NASA AppEEARS) is held for a later version: on these days green-up has not happened.

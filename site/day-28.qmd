@@ -19,7 +19,7 @@ format:
 <p class="kicker">Day 28 · Senses: Feeling · 28 November 2026</p>
 <h1>Superior Feeling</h1>
 <p class="d28-deck">The 2026 breakup, under the finger</p>
-<p class="sub">A map to read by touch and ear. Move a finger, a mouse or the arrow keys over the Lake Superior basin, from 1 March to 4 April 2026, and hear what is under it: the deep-water drone everywhere, open water or ice and how fast it is breaking, the snowpack and the rivers on the land, and the day's wind, snow and rain. The eye is optional. Best with earbuds.</p>
+<p class="sub">Move a finger, a mouse or the arrow keys across the Lake Superior basin and you hear what lies under it, any day from 1 March to 4 April 2026. The ice breaks up, the rivers rise and fall, and storms cross the lake. Best with earbuds.</p>
 {{< dates >}}
 </header>
 
@@ -31,7 +31,7 @@ format:
 .d28-fold summary { font-size: 14px; }
 .d28-voices td, .d28-voices th { padding: 3px 8px 3px 0; vertical-align: top; text-align: left; }
 </style>
-<p class="d28-links small"><a href="day28/index.html">Open the map on its own page (best on a phone)</a> <a href="day28/index.html?at=-84.8,46.7">Whitefish Bay, the last ice</a> <a href="day28/index.html?day=2026-03-05&amp;at=-91.3,47.0">The Western Arm breaking, 5 March</a> <a href="#what-happened">What happened</a> <a href="#how-it-sounds">How it sounds</a> <a href="#methods">Methods</a></p>
+<p class="d28-links small"><a href="day28/index.html">Open the map on its own page (best on a phone)</a> <a href="day28/index.html?at=-84.8,46.7">Whitefish Bay, the last ice</a> <a href="day28/index.html?day=2026-03-05&amp;at=-91.3,47.0">The Western Arm breaking, 5 March</a> <a href="#what-happened">Timeline</a> <a href="#how-it-sounds">How it sounds</a> <a href="#methods">Methods</a></p>
 <iframe class="d28-frame" id="d28-frame" src="day28/index.html" title="Superior Feeling: a touch map of the Lake Superior basin with sound, a day slider from 1 March to 4 April 2026, places, walks and bookmarks" allow="autoplay; clipboard-write" allowfullscreen></iframe>
 <script>
 // The map page reports its height; the frame takes it, so the map and its controls read as one page.
@@ -44,13 +44,13 @@ addEventListener("message", (e) => {
 
 ```{=html}
 <section id="what-happened" aria-labelledby="wh-h">
-<h2 id="wh-h">What happened, in words</h2>
-<p class="small">The lake lost most of its ice in March, not April. On 1 March 2026 ice covered 56 per cent of Lake Superior. A thaw on 3 and 4 March, then an east-northeast wind on the 5th and rain and wet snow on the 6th and 7th, took it to 30 per cent on the 5th and 14 per cent by the 9th: the steepest loss of the season. The Western Arm went from 61 to 26 per cent on 5 March while Whitefish Bay held near 40.</p>
+<h2 id="wh-h">Timeline description</h2>
+<p class="small">The lake lost most of its ice in March. On 1 March 2026 ice covered 56 per cent of Lake Superior. A thaw on 3 and 4 March opened the way. An east-northeast wind on the 5th cut the ice to 30 per cent, and rain and wet snow on the 6th and 7th took it to 14 per cent by the 9th, the steepest loss of the season. The Western Arm went from 61 to 26 per cent on 5 March while Whitefish Bay held near 40.</p>
 <p class="small">The second and last pulse came from 30 March to 4 April, when the lake went from 24 to 10 per cent and Whitefish Bay broke from 33 to 21. A spring storm crossed on 2 April, the day the map opens on: 18 millimetres of water in the west, much of it as snow, and winds near 14 metres a second over the central basin. By then the western lake was almost open, Black Bay was still frozen solid, and the deep eastern basin, which never reached 30 per cent ice all winter, was open and cold.</p>
 <p class="small">On the land the snowpack was still deep: half the basin held more than about 170 millimetres of water as snow on 2 April. Most rivers were falling that day, after a melt pulse in late March. Green-up in the basin comes in May, after the ice has gone.</p>
 </section>
 <details class="formula d28-fold" id="how-it-sounds"><summary>How it sounds</summary>
-<p class="small">The sound has four seats, so no more than four kinds of sound play at once: the drone; the water, ice or snowpack under the finger; the crackle or the river; and the sky, where the wind carries the falling snow or rain. Each voice is tagged by how directly it follows the data: R is the reading itself, D is derived from readings, S is a symbol.</p>
+<p class="small">Four kinds of sound play at once at most: the drone, what is under the finger, the crackle or the river, and the sky. The last column says how directly each one follows the data: R for a reading, D for something derived from readings, S for a symbol.</p>
 <table class="small d28-voices">
 <thead><tr><th>Under the finger</th><th>Data</th><th>Sound</th><th>Tag</th></tr></thead>
 <tbody>
@@ -65,7 +65,7 @@ addEventListener("message", (e) => {
 <tr><td>Falling snow, rain</td><td>snowfall and rain that day</td><td>soft low taps on the scale for snow (or two other voices, under Voices and levels), round drops for rain</td><td>R</td></tr>
 </tbody>
 </table>
-<p class="small">Lift your finger and the place's voices fade over about a second and a half; the drone and the sky hold at a floor. Stay still and the place's voices ease back about 3 dB. Under Voices and levels: a level for each voice, the falling-snow and wind voices, and a speaker setting that lowers the noise layers.</p>
+<p class="small">When you lift your finger, the place fades in about a second and a half while the drone and the sky stay on, quietly. Rest in one spot and the place eases back a little. Voices and levels has a slider for each voice, other voices for snow and wind, and a setting for speakers.</p>
 </details>
 <details class="formula d28-fold"><summary>Using it without sight</summary>
 <ul class="small">
@@ -77,9 +77,9 @@ addEventListener("message", (e) => {
 </details>
 <details class="formula d28-fold" id="methods"><summary>Methods</summary>
 <ol class="small">
-<li><b>Basin.</b> HydroBASINS level 6: the unit above the St. Marys outlet and every unit upstream, 33 units, 214,651 km² (about 2 % over the published 210,000 km², because the outlet unit runs down the St. Marys). Rivers from HydroRIVERS.</li>
+<li><b>Basin.</b> HydroBASINS level 6, from the St. Marys outlet upstream: 33 units and 214,651 km². That is about 2 per cent more than the published 210,000 km², because the outlet unit extends down the St. Marys. Rivers from HydroRIVERS.</li>
 <li><b>Lake.</b> GLSEA ice concentration and surface temperature, daily, on its 1.4 km grid, as used by the <i>Superior Ice Year</i> sonification. Breaking is the net loss of ice over three days, counted only where it is not matched by a gain nearby; drift is loss beside gain.</li>
-<li><b>Regions.</b> Eleven lake regions, cut by through-water distance from named seeds, with shallow water costing more to cross (so sills and bays hold together). The open-water divides follow the seeds: they are a design choice, not features of the lake floor.</li>
+<li><b>Regions.</b> Eleven lake regions, cut by through-water distance from named seeds, with shallow water costing more to cross (so sills and bays hold together). Where open water separates two regions, the line between them is a design choice.</li>
 <li><b>Land and sky.</b> ERA5-Land at 0.1° for snow water and snow cover; ERA5 at 0.25° for wind, gusts, rain and snowfall. The local day runs 06 to 06 UTC.</li>
 <li><b>Rivers that day.</b> 61 gauges (35 USGS, 26 Water Survey of Canada, provisional): each river takes its gauge's flow against seven days earlier; an ungauged river borrows the nearest gauged river's change.</li>
 <li><b>Picture.</b> Copernicus GLO-90 heights and NOAA NCEI bathymetry, land exaggerated six times and the lake floor 1.6 times, rendered once in Blender (Cycles, a sun from the north-west) and blended half and half with a multidirectional hillshade. The day's snow and ice are drawn over it from the data; the ice is clipped to the 3-arc-second shoreline.</li>
